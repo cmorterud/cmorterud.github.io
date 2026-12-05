@@ -25,7 +25,6 @@ export const GET: APIRoute = async () => {
   const xml = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>${esc(SITE.name)}</title>
-  <subtitle>${esc(SITE.tagline)}</subtitle>
   <link href="${SITE.url}/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="${SITE.url}/" rel="alternate" type="text/html"/>
   <id>${SITE.url}/feed.xml</id>
