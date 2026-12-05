@@ -1,0 +1,11 @@
+---
+import PostView from '../../components/PostView.astro';
+import { getPosts } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.filter((p) => !p.data.path).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+---
+<PostView post={post} />

@@ -1,0 +1,41 @@
+---
+/**
+ * Every URL the old Jekyll site served keeps working:
+ * - posts that were moved get a small redirect page at each old URL
+ *   (GitHub Pages cannot send 301s, so this is a meta refresh plus a canonical link);
+ * - posts with a `path` are still served, in full, at that exact old URL.
+ * The full list of old URLs is checked after every build by scripts/check-urls.mjs.
+ */
+import PostView from '../components/PostView.astro';
+import { getPosts, postPath, absolute, type Post } from '../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const paths: { params: { legacy: string }; props: { post?: Post; to?: string } }[] = [];
+  for (const post of posts) {
+    if (post.data.path) paths.push({ params: { legacy: post.data.path.slice(1) }, props: { post } });
+    for (const old of post.data.legacyUrls) {
+      paths.push({ params: { legacy: old.slice(1) }, props: { to: postPath(post) } });
+    }
+  }
+  // The placeholder first post was removed long ago; it already pointed home.
+  paths.push({ params: { legacy: 'update/2018/08/18/first-post.html' }, props: { to: '/' } });
+  return paths;
+}
+const { post, to } = Astro.props;
+const target = to ? absolute(to) : '';
+---
+{post ? <PostView post={post} /> : (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <title>Redirecting…</title>
+      <link rel="canonical" href={target} />
+      <meta http-equiv="refresh" content={`0; url=${target}`} />
+      <script is:inline define:vars={{ target }}>location.replace(target);</script>
+    </head>
+    <body>
+      <p>This page has moved to <a href={target}>{target}</a>.</p>
+    </body>
+  </html>
+)}

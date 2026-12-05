@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+// Update this page every month or so, and bump the date.
+const updated = new Date('2026-12-05T12:00:00-05:00');
+---
+<Base title="Now" description="What Cody Morterud is building and reading right now.">
+  <div class="narrow">
+    <header class="page-head">
+      <p class="label">Now</p>
+      <h1>What I am doing now</h1>
+      <p class="lede mono small">Updated <time datetime={updated.toISOString()}>{updated.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time></p>
+    </header>
+    <div class="prose">
+      <h2>Building</h2>
+      <ul>
+        <li>
+          <a href="/projects/sim-engine/">sim-engine</a>: extending the data-driven tests so every unit and structure is
+          checked against its own data, and playtesting to decide whether that data is right.
+        </li>
+        <li>
+          This site: a new design and a move to Astro. Next up are interactive versions of the systems posts, so the
+          distance vector routing and MPI posts can be run in the page instead of only described.
+        </li>
+      </ul>
+      <h2>Reading</h2>
+      <p>The books I have read cover to cover are on the <a href="/books/">Books</a> page.</p>
+      <hr />
+      <p class="muted small">This is a <a href="https://nownownow.com/about">now page</a>. If you have one too, I would like to see it.</p>
+    </div>
+  </div>
+</Base>
