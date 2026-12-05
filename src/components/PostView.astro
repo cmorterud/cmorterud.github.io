@@ -65,7 +65,6 @@ const jsonLd = [
         </nav>
       )}
       <h1>{d.title}</h1>
-      {d.description && <p class="lede">{d.description}</p>}
       <table class="spec panel">
         <tbody>
           <tr><th scope="row">Published</th><td><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></td></tr>
@@ -74,14 +73,8 @@ const jsonLd = [
           {series && (
             <tr><th scope="row">Series</th><td><a href={`/writing/#${d.series}`}>{series.title}</a>{inSeries.length > 1 && ` · part ${seriesIndex + 1} of ${inSeries.length}`}</td></tr>
           )}
-          <tr><th scope="row">Author</th><td><a href="/about/">Cody Morterud</a></td></tr>
         </tbody>
       </table>
-      {archived && (
-        <p class="archive-note mono small">
-          Early work, from {d.date.getFullYear()}. Kept here as written; it may not reflect how I would approach the topic today.
-        </p>
-      )}
     </header>
     <div class="prose">
       <Content />
@@ -98,7 +91,7 @@ const jsonLd = [
     )}
     <footer class="post-foot mono small">
       <a href={d.unlisted ? '/' : parent.path}>← {d.unlisted ? 'home' : `all ${parent.name.toLowerCase()}`}</a>
-      <a href="/feed.xml">subscribe via RSS</a>
+      <a href="/feed.xml">RSS</a>
     </footer>
   </article>
 </Base>
@@ -120,21 +113,12 @@ const jsonLd = [
   }
   h1 {
     font-size: clamp(2rem, 4.5vw, 2.8rem);
-    margin: 0 0 1rem;
-  }
-  .lede {
-    font-size: 1.2rem;
-    color: var(--muted);
-    margin: 0 0 1.75rem;
+    margin: 0 0 1.5rem;
   }
   .spec {
     max-width: 30rem;
     border-collapse: separate;
     border-spacing: 0;
-  }
-  .archive-note {
-    margin: 1.25rem 0 0;
-    color: var(--warn);
   }
   .series-nav {
     margin-top: 3.5rem;

@@ -35,90 +35,43 @@ const jsonLd = [
   <div class="wrap">
     <header class="page-head">
       <nav class="crumbs mono small" aria-label="Breadcrumb"><a href="/">home</a> / <a href="/projects/">projects</a></nav>
-      <p class="label">Case study</p>
       <h1>sim-engine</h1>
-      <p class="lede">
-        A deterministic real-time strategy engine that runs in the browser. I wrote the specification, I make the design
-        calls and I playtest it. AI coding agents write the code. My job is noticing when something is wrong, deciding
-        what "right" means, and making the game prove it.
-      </p>
+      <p class="lede">Real-time strategy game in the browser. I write the spec and playtest it; AI coding agents write the code.</p>
       <div class="actions">
-        <a class="button primary" href={SITE.simEngine}>Open sim-engine ↗</a>
-        <a class="button" href="#writing">Read the series</a>
+        <a class="button primary" href={SITE.simEngine}>Play ↗</a>
       </div>
     </header>
 
     <div class="layout">
-      <div class="prose">
-        <h2>What it is</h2>
-        <p>
-          sim-engine is a real-time strategy game with 117 units and structures across land, sea and air. Every one of
-          them is defined by a row of data: its weapons, range, damage, rate of fire, speed, cost and so on. The
-          simulation is deterministic, so the same inputs always play out the same match.
-        </p>
-
-        <h2>How it is built</h2>
-        <p>
-          The split of work is deliberate. I own the specification, the design decisions and the playtesting. Agents
-          own the implementation. That makes the interesting engineering problem less about writing code and more about
-          stating precisely what correct behavior is, and then checking it at a scale no human playtester can cover.
-        </p>
-
-        <h2>How I know it works</h2>
-        <p>
-          A single playtest turned up two real problems: shells that seemed to land short (a rendering bug, one tick
-          behind the simulation) and fighter-bombers that circled forever. Fixing those two units was easy. The better
-          question was what else was broken that I had not happened to watch.
-        </p>
-        <p>
-          The answer was to treat each unit's data as its specification. Tests now loop over every unit and check that
-          the game does what the data says: that every weapon can hit every kind of target it is meant to, that every
-          unit deals its expected damage per second standing still and on the move (91 cases), and the same pattern for
-          build times, sight and radar, income, costs, transports, shields and more. New units are covered the moment
-          they are added to the data.
-        </p>
-        <div class="callout">
-          <p class="label">Bugs found by tests, not by playing</p>
-          <ul>
-            <li>A moving frigate landed only 40% of its expected damage, because new move orders stalled units for a tick.</li>
-            <li>Everything cost up to 1.4% more than its data: a medium tank cost 40.33 instead of 40.</li>
-            <li>A side left with only an army skipped shield upkeep, freezing its mobile shields.</li>
-            <li>A heavy transport loading 28 tanks took on 18 and left the rest waiting forever.</li>
+      <div>
+        <section>
+          <h2 class="h">Bugs found by data-driven tests, not by playing</h2>
+          <ul class="bugs">
+            <li>A moving frigate landed 40% of its expected damage: new move orders stalled units for a tick.</li>
+            <li>Everything cost up to 1.4% too much: a medium tank cost 40.33 instead of 40.</li>
+            <li>A side with only an army left skipped shield upkeep, freezing its mobile shields.</li>
+            <li>A heavy transport loading 28 tanks took on 18.</li>
           </ul>
-        </div>
-        <p>
-          The tests are themselves checked: the damage test fails if it covers fewer than 60 cases, and silencing the
-          extra weapons on multi-weapon units on purpose made 19 of the 91 cases fail, as it should.
-        </p>
-
-        <h2>Lessons</h2>
-        <ul>
-          <li><strong>Playtesting and tests do different jobs.</strong> Playing tells me whether the data is right. Tests tell me whether the game does what the data says, for every unit, on every change.</li>
-          <li><strong>Data is a specification.</strong> A test that loops over every row is requirement coverage, not sampling.</li>
-          <li><strong>The visible bugs are the minority.</strong> If a playtest shows one broken unit, test the whole category.</li>
-        </ul>
+        </section>
+        <section class="section" id="writing">
+          <h2 class="h">Writing</h2>
+          <PostList posts={posts} />
+        </section>
       </div>
 
       <aside class="facts panel" aria-label="Project facts">
         <table class="spec">
           <tbody>
-            <tr><th scope="row">Type</th><td>Real-time strategy engine</td></tr>
-            <tr><th scope="row">Runs in</th><td>The browser</td></tr>
-            <tr><th scope="row">Units</th><td>117 units and structures</td></tr>
-            <tr><th scope="row">Domains</th><td>Land, sea, air</td></tr>
+            <tr><th scope="row">Units</th><td>117, across land, sea and air</td></tr>
             <tr><th scope="row">Simulation</th><td>Deterministic</td></tr>
-            <tr><th scope="row">My role</th><td>Spec, design calls, playtesting, verification</td></tr>
+            <tr><th scope="row">Language</th><td>Rust</td></tr>
+            <tr><th scope="row">DPS tests</th><td>91 cases, every weapon</td></tr>
             <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
-            <tr><th scope="row">Status</th><td>In active development</td></tr>
+            <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
           </tbody>
         </table>
       </aside>
     </div>
-
-    <section class="section" id="writing">
-      <div class="section-head"><h2>Writing about sim-engine</h2></div>
-      <PostList posts={posts} />
-    </section>
   </div>
 </Base>
 
@@ -143,8 +96,17 @@ const jsonLd = [
     gap: 3.5rem;
     align-items: start;
   }
-  .prose h2:first-child {
-    margin-top: 0.5rem;
+  .h {
+    font-size: 1.15rem;
+    margin: 0 0 0.75rem;
+  }
+  .bugs {
+    margin: 0;
+    padding-left: 1.2rem;
+    max-width: var(--measure);
+  }
+  .bugs li + li {
+    margin-top: 0.4rem;
   }
   .facts {
     position: sticky;
@@ -152,11 +114,7 @@ const jsonLd = [
     overflow: hidden;
   }
   .facts .spec th {
-    width: 6.5rem;
-  }
-  .callout ul {
-    margin: 0;
-    padding-left: 1.2rem;
+    width: 8.5rem;
   }
   @media (max-width: 960px) {
     .layout {
