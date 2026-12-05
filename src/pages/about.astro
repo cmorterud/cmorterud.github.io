@@ -11,9 +11,7 @@ const jsonLd = [
     <header class="page-head about-head">
       <img src="/assets/images/cody-morterud.jpeg" alt="Cody Morterud" width="200" height="200" class="avatar" />
       <div>
-        <p class="label">About</p>
         <h1>Cody Morterud</h1>
-        <p class="lede">{SITE.tagline}</p>
       </div>
     </header>
     <div class="prose">
@@ -34,16 +32,10 @@ const jsonLd = [
       </p>
       <p>
         This site collects his writing on backend systems, distributed computing,
-        algorithms, performance, and cryptography. His latest side project is
-        <a href="/projects/sim-engine/">sim-engine</a>, a deterministic real-time
+        algorithms, performance, and cryptography. His latest side project is <a href="/projects/sim-engine/">sim-engine</a>, a deterministic real-time
         strategy engine he designed and playtested, built with AI coding agents.
       </p>
-      <h2>Elsewhere</h2>
-      <ul>
-        <li><a href={SITE.github} rel="me">GitHub</a></li>
-        <li><a href={SITE.linkedin} rel="me">LinkedIn</a></li>
-        <li><a href="/feed.xml">RSS feed</a></li>
-      </ul>
+      <p class="mono small"><a href={SITE.github} rel="me">GitHub</a> · <a href={SITE.linkedin} rel="me">LinkedIn</a> · <a href="/feed.xml">RSS</a></p>
     </div>
   </div>
 </Base>

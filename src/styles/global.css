@@ -410,8 +410,9 @@ h6 {
 .post-list li {
   display: grid;
   grid-template-columns: 7.5rem 1fr;
-  gap: 0.25rem 1.5rem;
-  padding: 1.1rem 0;
+  gap: 0.15rem 1.5rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
   border-bottom: 1px dashed var(--line);
 }
 
@@ -423,37 +424,22 @@ h6 {
   font-family: var(--mono);
   font-size: 0.75rem;
   color: var(--muted);
-  padding-top: 0.3rem;
-  line-height: 1.6;
 }
 
-.post-list h3 {
-  font-size: 1.1rem;
-  margin: 0 0 0.25rem;
-}
-
-.post-list h3 a {
+.post-list a {
   color: var(--fg-strong);
   text-decoration: none;
+  font-weight: 600;
+  font-size: 1.05rem;
 }
 
-.post-list h3 a:hover {
+.post-list a:hover {
   color: var(--accent);
-}
-
-.post-list p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.98rem;
-  max-width: var(--measure);
 }
 
 @media (max-width: 600px) {
   .post-list li {
     grid-template-columns: 1fr;
-  }
-  .post-list .meta {
-    padding-top: 0;
   }
 }
 
