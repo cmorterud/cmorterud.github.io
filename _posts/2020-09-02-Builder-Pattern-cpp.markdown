@@ -3,6 +3,7 @@ layout: post
 title:  "Builder Pattern in C++"
 date:   2020-09-02 21:00:00 -0400
 categories: design
+description: "The builder pattern in C++ with a full example: readable construction of objects with many fields, and how it extends with inheritance."
 ---
 
 ## Introduction

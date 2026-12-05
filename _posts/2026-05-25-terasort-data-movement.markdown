@@ -3,6 +3,7 @@ layout: post
 title:  "TeraSort and the Cost of Moving Data"
 date:   2026-05-25 09:00:00 -0400
 categories: systems
+description: "Sorting TeraSort-style records across machines in Chapel: why local sorting is easy and moving data between locales is the real cost."
 ---
 
 # Introduction

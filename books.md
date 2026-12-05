@@ -1,6 +1,8 @@
 ---
 layout: page
+title: Books
 permalink: /books/
+description: "Books Cody Morterud has read cover to cover, across software engineering, economics, investing, and fiction."
 ---
 I have read all of these cover to cover.
 

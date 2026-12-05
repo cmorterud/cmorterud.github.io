@@ -2,6 +2,7 @@
 layout: page
 title: About
 permalink: /about/
+description: "About Cody Morterud, a senior software engineer in Michigan who writes about backend systems, distributed computing, algorithms, and building a real-time strategy engine."
 ---
 <img src="/assets/images/cody-morterud.jpeg" alt="Cody Morterud" class="avatar" width="200" height="200">
 

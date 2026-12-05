@@ -3,6 +3,7 @@ layout: post
 title:  "User-Level Threads and Backend Services"
 date:   2026-05-15 09:00:00 -0400
 categories: systems
+description: "What building a user-level thread library, with yield, join, mutexes, and condition variables, teaches about request states in backend services."
 ---
 
 # Introduction

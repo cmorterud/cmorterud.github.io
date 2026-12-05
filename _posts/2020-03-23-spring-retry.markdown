@@ -3,6 +3,7 @@ layout: post
 title:  "Spring Retry Aspect Oriented Programming"
 date:   2020-03-22 21:00:00 -0400
 categories: design
+description: "How to add retry logic to Spring services with Spring Retry and aspect-oriented programming, so calls to failing dependencies recover on their own."
 ---
 
 # Introduction
