@@ -1,0 +1,19 @@
+---
+import { type Post, postPath, summary, fmtDate, readingMinutes } from '../lib/site';
+interface Props { posts: Post[]; }
+const { posts } = Astro.props;
+---
+<ul class="post-list">
+  {posts.map((p) => (
+    <li>
+      <div class="meta">
+        <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time><br />
+        {readingMinutes(p)} min read
+      </div>
+      <div>
+        <h3><a href={postPath(p)}>{p.data.title}</a></h3>
+        <p>{summary(p)}</p>
+      </div>
+    </li>
+  ))}
+</ul>

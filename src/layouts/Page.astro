@@ -1,0 +1,16 @@
+---
+// Layout for plain Markdown pages in src/pages.
+import Base from './Base.astro';
+const { frontmatter } = Astro.props;
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <div class="narrow">
+    <header class="page-head">
+      <p class="label">{frontmatter.title}</p>
+      <h1>{frontmatter.heading ?? frontmatter.title}</h1>
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+  </div>
+</Base>

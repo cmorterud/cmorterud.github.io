@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getListedPosts, isArchived } from '../lib/site';
+
+const posts = (await getListedPosts()).filter(isArchived);
+const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))];
+---
+<Base title="Archive" description="Cody Morterud's earlier writing from 2018 to 2020: C++ design patterns, RSA and Diffie-Hellman in Python, hidden Markov models, genetic algorithms and Spring Retry.">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label">Archive</p>
+      <h1>Early work, 2018 to 2020</h1>
+      <p class="lede">
+        The first posts I wrote, on design patterns, cryptography and machine learning. They are kept as written,
+        and they predate the <a href="/writing/">current writing</a>.
+      </p>
+    </header>
+    {years.map((y) => (
+      <section class="section">
+        <div class="section-head"><h2 class="mono">{y}</h2></div>
+        <PostList posts={posts.filter((p) => p.data.date.getFullYear() === y)} />
+      </section>
+    ))}
+  </div>
+</Base>

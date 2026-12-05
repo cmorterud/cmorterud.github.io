@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { SERIES, type SeriesKey, getListedPosts, isArchived } from '../../lib/site';
+
+const posts = await getListedPosts();
+const current = posts.filter((p) => !isArchived(p));
+const keys = Object.keys(SERIES) as SeriesKey[];
+const groups = keys.map((key) => ({
+  key,
+  ...SERIES[key],
+  posts: current.filter((p) => p.data.series === key).reverse(),
+}));
+const other = current.filter((p) => !p.data.series);
+const archivedCount = posts.filter(isArchived).length;
+---
+<Base title="Writing" description="Writing by Cody Morterud, grouped into series: building a real-time strategy engine with AI agents, and systems from first principles (threads, routing, parallel algorithms, MPI).">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label">Writing</p>
+      <h1>Long-form engineering notes, in series</h1>
+      <p class="lede">Each series is meant to be read in order, and every post starts from something I built.</p>
+    </header>
+
+    {groups.map((g) => g.posts.length > 0 && (
+      <section class="section" id={g.key}>
+        <div class="section-head">
+          <h2>{g.title}</h2>
+          <span class="mono small muted">{g.posts.length} {g.posts.length === 1 ? 'post' : 'posts'}</span>
+        </div>
+        <p class="series-summary">{g.summary}</p>
+        <PostList posts={g.posts} />
+      </section>
+    ))}
+
+    {other.length > 0 && (
+      <section class="section" id="other">
+        <div class="section-head"><h2>Other posts</h2></div>
+        <PostList posts={other} />
+      </section>
+    )}
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Archive</h2>
+        <a href="/archive/">open the archive →</a>
+      </div>
+      <p class="series-summary">{archivedCount} earlier posts from 2018 to 2020 on design patterns, cryptography and machine learning.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .series-summary {
+    color: var(--muted);
+    max-width: var(--measure);
+    margin: 0.75rem 0 0.25rem;
+  }
+</style>

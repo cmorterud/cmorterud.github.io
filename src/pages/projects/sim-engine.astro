@@ -1,0 +1,170 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { SITE, getListedPosts, personSchema, absolute, ogImagePath } from '../../lib/site';
+
+const posts = (await getListedPosts()).filter((p) => p.data.series === 'sim-engine');
+const url = absolute('/projects/sim-engine/');
+const description =
+  'Case study: sim-engine, a deterministic real-time strategy engine with 117 units, specified and playtested by Cody Morterud and built by AI coding agents, with tests that check every unit against its own data.';
+const jsonLd = [
+  {
+    '@type': 'SoftwareApplication',
+    '@id': `${url}#app`,
+    name: 'sim-engine',
+    description: 'A deterministic real-time strategy game engine that runs in the browser, with 117 units and structures across land, sea and air.',
+    url: SITE.simEngine,
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Web browser',
+    image: absolute(ogImagePath('projects/sim-engine')),
+    author: { '@id': personSchema['@id'] },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  personSchema,
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: absolute('/projects/') },
+      { '@type': 'ListItem', position: 3, name: 'sim-engine', item: url },
+    ],
+  },
+];
+---
+<Base title="sim-engine: a real-time strategy engine built with AI agents" description={description} og="projects/sim-engine" jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs mono small" aria-label="Breadcrumb"><a href="/">home</a> / <a href="/projects/">projects</a></nav>
+      <p class="label">Case study</p>
+      <h1>sim-engine</h1>
+      <p class="lede">
+        A deterministic real-time strategy engine that runs in the browser. I wrote the specification, I make the design
+        calls and I playtest it. AI coding agents write the code. My job is noticing when something is wrong, deciding
+        what "right" means, and making the game prove it.
+      </p>
+      <div class="actions">
+        <a class="button primary" href={SITE.simEngine}>Open sim-engine ↗</a>
+        <a class="button" href="#writing">Read the series</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="prose">
+        <h2>What it is</h2>
+        <p>
+          sim-engine is a real-time strategy game with 117 units and structures across land, sea and air. Every one of
+          them is defined by a row of data: its weapons, range, damage, rate of fire, speed, cost and so on. The
+          simulation is deterministic, so the same inputs always play out the same match.
+        </p>
+
+        <h2>How it is built</h2>
+        <p>
+          The split of work is deliberate. I own the specification, the design decisions and the playtesting. Agents
+          own the implementation. That makes the interesting engineering problem less about writing code and more about
+          stating precisely what correct behavior is, and then checking it at a scale no human playtester can cover.
+        </p>
+
+        <h2>How I know it works</h2>
+        <p>
+          A single playtest turned up two real problems: shells that seemed to land short (a rendering bug, one tick
+          behind the simulation) and fighter-bombers that circled forever. Fixing those two units was easy. The better
+          question was what else was broken that I had not happened to watch.
+        </p>
+        <p>
+          The answer was to treat each unit's data as its specification. Tests now loop over every unit and check that
+          the game does what the data says: that every weapon can hit every kind of target it is meant to, that every
+          unit deals its expected damage per second standing still and on the move (91 cases), and the same pattern for
+          build times, sight and radar, income, costs, transports, shields and more. New units are covered the moment
+          they are added to the data.
+        </p>
+        <div class="callout">
+          <p class="label">Bugs found by tests, not by playing</p>
+          <ul>
+            <li>A moving frigate landed only 40% of its expected damage, because new move orders stalled units for a tick.</li>
+            <li>Everything cost up to 1.4% more than its data: a medium tank cost 40.33 instead of 40.</li>
+            <li>A side left with only an army skipped shield upkeep, freezing its mobile shields.</li>
+            <li>A heavy transport loading 28 tanks took on 18 and left the rest waiting forever.</li>
+          </ul>
+        </div>
+        <p>
+          The tests are themselves checked: the damage test fails if it covers fewer than 60 cases, and silencing the
+          extra weapons on multi-weapon units on purpose made 19 of the 91 cases fail, as it should.
+        </p>
+
+        <h2>Lessons</h2>
+        <ul>
+          <li><strong>Playtesting and tests do different jobs.</strong> Playing tells me whether the data is right. Tests tell me whether the game does what the data says, for every unit, on every change.</li>
+          <li><strong>Data is a specification.</strong> A test that loops over every row is requirement coverage, not sampling.</li>
+          <li><strong>The visible bugs are the minority.</strong> If a playtest shows one broken unit, test the whole category.</li>
+        </ul>
+      </div>
+
+      <aside class="facts panel" aria-label="Project facts">
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Type</th><td>Real-time strategy engine</td></tr>
+            <tr><th scope="row">Runs in</th><td>The browser</td></tr>
+            <tr><th scope="row">Units</th><td>117 units and structures</td></tr>
+            <tr><th scope="row">Domains</th><td>Land, sea, air</td></tr>
+            <tr><th scope="row">Simulation</th><td>Deterministic</td></tr>
+            <tr><th scope="row">My role</th><td>Spec, design calls, playtesting, verification</td></tr>
+            <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
+            <tr><th scope="row">Status</th><td>In active development</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
+
+    <section class="section" id="writing">
+      <div class="section-head"><h2>Writing about sim-engine</h2></div>
+      <PostList posts={posts} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .crumbs {
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) minmax(16rem, 22rem);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .prose h2:first-child {
+    margin-top: 0.5rem;
+  }
+  .facts {
+    position: sticky;
+    top: 5rem;
+    overflow: hidden;
+  }
+  .facts .spec th {
+    width: 6.5rem;
+  }
+  .callout ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

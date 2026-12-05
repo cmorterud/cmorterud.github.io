@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, personSchema } from '../lib/site';
+const jsonLd = [
+  { '@type': 'AboutPage', url: `${SITE.url}/about/`, mainEntity: { '@id': personSchema['@id'] } },
+  personSchema,
+];
+---
+<Base title="About" description="About Cody Morterud, a senior software engineer in Michigan who writes about backend systems, distributed computing, algorithms, and building a real-time strategy engine." jsonLd={jsonLd}>
+  <div class="narrow">
+    <header class="page-head about-head">
+      <img src="/assets/images/cody-morterud.jpeg" alt="Cody Morterud" width="200" height="200" class="avatar" />
+      <div>
+        <p class="label">About</p>
+        <h1>Cody Morterud</h1>
+        <p class="lede">{SITE.tagline}</p>
+      </div>
+    </header>
+    <div class="prose">
+      <p>Cody Morterud is a senior software engineer based in Michigan.</p>
+      <p>
+        He works at Woven by Toyota in Ann Arbor, where he is accountable for release
+        quality on the Arene Applied Engineering team: he runs verification and
+        validation campaigns, ensuring quality of product releases.
+      </p>
+      <p>
+        Before that, he spent five years at Microsoft, on the OneDrive/SharePoint blob
+        storage persistence layer and AI infrastructure, and two years at Capital One,
+        owning Java microservices on AWS.
+      </p>
+      <p>
+        He holds an MS in Computer Science from Georgia Tech (2023) and a BSE in
+        Computer Science from the University of Michigan (2019).
+      </p>
+      <p>
+        This site collects his writing on backend systems, distributed computing,
+        algorithms, performance, and cryptography. His latest side project is
+        <a href="/projects/sim-engine/">sim-engine</a>, a deterministic real-time
+        strategy engine he designed and playtested, built with AI coding agents.
+      </p>
+      <h2>Elsewhere</h2>
+      <ul>
+        <li><a href={SITE.github} rel="me">GitHub</a></li>
+        <li><a href={SITE.linkedin} rel="me">LinkedIn</a></li>
+        <li><a href="/feed.xml">RSS feed</a></li>
+      </ul>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about-head {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+  .about-head h1 {
+    margin-bottom: 0.4rem;
+  }
+  .avatar {
+    width: 8.5rem;
+    height: 8.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    object-fit: cover;
+    flex: none;
+  }
+  @media (max-width: 560px) {
+    .about-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

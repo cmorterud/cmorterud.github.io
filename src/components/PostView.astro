@@ -1,0 +1,162 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import {
+  SITE, SERIES, type Post, postPath, summary, fmtDate, readingMinutes, absolute, ogImagePath,
+  personSchema, isArchived, getListedPosts,
+} from '../lib/site';
+
+interface Props { post: Post; }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const url = absolute(postPath(post));
+const description = summary(post);
+const series = d.series ? SERIES[d.series] : undefined;
+const listed = await getListedPosts();
+const inSeries = d.series ? listed.filter((p) => p.data.series === d.series).reverse() : [];
+const seriesIndex = inSeries.findIndex((p) => p.id === post.id);
+const archived = isArchived(post);
+const parent = archived
+  ? { name: 'Archive', path: '/archive/' }
+  : { name: 'Writing', path: '/writing/' };
+
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${url}#post`,
+    headline: d.title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: d.date.toISOString(),
+    dateModified: (d.updated ?? d.date).toISOString(),
+    image: absolute(ogImagePath(`writing/${post.id}`)),
+    author: { '@id': personSchema['@id'], '@type': 'Person', name: SITE.name, url: `${SITE.url}/` },
+    publisher: { '@id': personSchema['@id'] },
+    wordCount: (post.body ?? '').split(/\s+/).length,
+    ...(series ? { isPartOf: { '@type': 'CreativeWorkSeries', name: series.title, url: `${SITE.url}/writing/#${d.series}` } } : {}),
+  },
+  personSchema,
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      ...(d.unlisted ? [] : [{ '@type': 'ListItem', position: 2, name: parent.name, item: absolute(parent.path) }]),
+      { '@type': 'ListItem', position: d.unlisted ? 2 : 3, name: d.title, item: url },
+    ],
+  },
+];
+---
+<Base
+  title={d.title}
+  description={description}
+  og={`writing/${post.id}`}
+  type="article"
+  publishedTime={d.date}
+  jsonLd={jsonLd}
+  math={d.math}
+>
+  <article class="narrow post">
+    <header class="post-head">
+      {!d.unlisted && (
+        <nav class="crumbs mono small" aria-label="Breadcrumb">
+          <a href="/">home</a> / <a href={parent.path}>{parent.name.toLowerCase()}</a>
+        </nav>
+      )}
+      <h1>{d.title}</h1>
+      {d.description && <p class="lede">{d.description}</p>}
+      <table class="spec panel">
+        <tbody>
+          <tr><th scope="row">Published</th><td><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></td></tr>
+          {d.updated && <tr><th scope="row">Updated</th><td><time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></td></tr>}
+          <tr><th scope="row">Reading time</th><td>{readingMinutes(post)} min</td></tr>
+          {series && (
+            <tr><th scope="row">Series</th><td><a href={`/writing/#${d.series}`}>{series.title}</a>{inSeries.length > 1 && ` · part ${seriesIndex + 1} of ${inSeries.length}`}</td></tr>
+          )}
+          <tr><th scope="row">Author</th><td><a href="/about/">Cody Morterud</a></td></tr>
+        </tbody>
+      </table>
+      {archived && (
+        <p class="archive-note mono small">
+          Early work, from {d.date.getFullYear()}. Kept here as written; it may not reflect how I would approach the topic today.
+        </p>
+      )}
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    {series && inSeries.length > 1 && (
+      <aside class="series-nav panel" aria-label="More in this series">
+        <p class="label">{series.title}</p>
+        <ol>
+          {inSeries.map((p) => (
+            <li>{p.id === post.id ? <strong>{p.data.title}</strong> : <a href={postPath(p)}>{p.data.title}</a>}</li>
+          ))}
+        </ol>
+      </aside>
+    )}
+    <footer class="post-foot mono small">
+      <a href={d.unlisted ? '/' : parent.path}>← {d.unlisted ? 'home' : `all ${parent.name.toLowerCase()}`}</a>
+      <a href="/feed.xml">subscribe via RSS</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post-head {
+    padding-block: 3rem 2.25rem;
+  }
+  .crumbs {
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 2.8rem);
+    margin: 0 0 1rem;
+  }
+  .lede {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin: 0 0 1.75rem;
+  }
+  .spec {
+    max-width: 30rem;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .archive-note {
+    margin: 1.25rem 0 0;
+    color: var(--warn);
+  }
+  .series-nav {
+    margin-top: 3.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .series-nav ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.98rem;
+  }
+  .series-nav li + li {
+    margin-top: 0.35rem;
+  }
+  .post-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .post-foot a {
+    text-decoration: none;
+  }
+</style>
