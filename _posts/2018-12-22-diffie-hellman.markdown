@@ -3,6 +3,7 @@ layout: post
 title:  "Diffie Hellman Example with Python"
 date:   2018-12-22 21:00:00 -0400
 categories: development
+description: "Diffie-Hellman key exchange explained with a Python example, including the discrete log problem that makes the shared secret hard to recover."
 ---
 <script type="text/x-mathjax-config">
     MathJax.Hub.Config({
@@ -21,11 +22,6 @@ categories: development
   </script>
 
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
-<!-- You’ll find this post in your `_posts` directory. Go ahead and edit it and re-build the site to see your changes. You can rebuild the site in many different ways, but the most common way is to run `jekyll serve`, which launches a web server and auto-regenerates your site when a file is updated.
-
-To add new posts, simply add a file in the `_posts` directory that follows the convention `YYYY-MM-DD-name-of-post.ext` and includes the necessary front matter. Take a look at the source for this post to get an idea about how it works.
-
-Jekyll also offers powerful support for code snippets: -->
 ## Introduction
 Diffie Hellman key exchange is a method of constructing a shared secret
 between two parties. A shared secret is something that can be used as a 

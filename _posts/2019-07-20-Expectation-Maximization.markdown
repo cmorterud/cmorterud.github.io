@@ -4,13 +4,9 @@ title:  "An Introduction to Expectation Maximization with Binomial Distributions
 date:   2019-07-20 21:00:00 -0400
 categories: design
 published: false
+description: "Expectation Maximization explained with two biased coins and binomial distributions, estimating each coin's probability of heads."
 ---
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latest.js?config=TeX-MML-AM_CHTML"></script>
-<!-- You’ll find this post in your `_posts` directory. Go ahead and edit it and re-build the site to see your changes. You can rebuild the site in many different ways, but the most common way is to run `jekyll serve`, which launches a web server and auto-regenerates your site when a file is updated.
-
-To add new posts, simply add a file in the `_posts` directory that follows the convention `YYYY-MM-DD-name-of-post.ext` and includes the necessary front matter. Take a look at the source for this post to get an idea about how it works.
-
-Jekyll also offers powerful support for code snippets: -->
 # Introduction
 Consider a pair of unfair coins, with some probabilities $$p_1,p_2$$ of heads,
 and $$1-p_1,1-p_2$$ probabilities of tails.

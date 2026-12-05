@@ -3,6 +3,7 @@ layout: post
 title:  "Distance Vector Routing and Distributed State"
 date:   2026-05-21 09:00:00 -0400
 categories: systems
+description: "Distance vector routing with Bellman-Ford: how nodes with only local knowledge converge on shortest paths, and where count-to-infinity comes from."
 ---
 
 # Introduction

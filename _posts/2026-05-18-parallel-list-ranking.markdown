@@ -3,6 +3,7 @@ layout: post
 title:  "Parallel List Ranking with OpenMP and CUDA"
 date:   2026-05-18 09:00:00 -0400
 categories: systems
+description: "Parallel list ranking with pointer jumping in OpenMP and CUDA: how to compute each linked list node's distance from the head on many cores."
 ---
 
 # Introduction

@@ -3,13 +3,8 @@ layout: post
 title:  "Integrating GPG with Git on Ubuntu Linux"
 date:   2018-08-21 13:00:00 -0400
 categories: development
+description: "How to set up GnuPG on Ubuntu or WSL so Git signs your commits automatically, from generating a key to adding it to GitHub."
 ---
-<!-- You’ll find this post in your `_posts` directory. Go ahead and edit it and re-build the site to see your changes. You can rebuild the site in many different ways, but the most common way is to run `jekyll serve`, which launches a web server and auto-regenerates your site when a file is updated.
-
-To add new posts, simply add a file in the `_posts` directory that follows the convention `YYYY-MM-DD-name-of-post.ext` and includes the necessary front matter. Take a look at the source for this post to get an idea about how it works.
-
-Jekyll also offers powerful support for code snippets: -->
-
 Over the course of 3 years studying Computer Science, I have made
 heavy use of Bash and Git. Just last semester, I took a course called
 Introduction to Cryptography where I learned about secure systems,

@@ -3,6 +3,7 @@ layout: post
 title:  "Single Responsibility Principle for Functions"
 date:   2020-06-20 21:00:00 -0400
 categories: design
+description: "When to break up a function: applying the single responsibility principle, with the Linux kernel style guide as a guidepost and Java examples."
 ---
 
 # Introduction

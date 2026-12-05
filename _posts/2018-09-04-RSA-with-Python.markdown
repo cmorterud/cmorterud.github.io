@@ -3,6 +3,7 @@ layout: post
 title:  "RSA Encryption and Decryption Example by Python"
 date:   2018-09-04 21:00:00 -0400
 categories: development
+description: "A worked example of RSA encryption, decryption, and signing in Python, with the math behind key generation explained step by step."
 ---
 <script type="text/x-mathjax-config">
     MathJax.Hub.Config({
@@ -21,12 +22,6 @@ categories: development
   </script>
 
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
-<!-- You’ll find this post in your `_posts` directory. Go ahead and edit it and re-build the site to see your changes. You can rebuild the site in many different ways, but the most common way is to run `jekyll serve`, which launches a web server and auto-regenerates your site when a file is updated.
-
-To add new posts, simply add a file in the `_posts` directory that follows the convention `YYYY-MM-DD-name-of-post.ext` and includes the necessary front matter. Take a look at the source for this post to get an idea about how it works.
-
-Jekyll also offers powerful support for code snippets: -->
-
 RSA stands for Rivest, Shamir, and Adleman. The most common usage
 of RSA is the cryptosystem, one of the first asymmetric
 cryptosystem. By asymmetric, I mean that the key to encrypt and

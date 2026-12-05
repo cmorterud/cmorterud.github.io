@@ -3,6 +3,7 @@ layout: post
 title:  "MPI Collectives Are Communication Schedules"
 date:   2026-05-28 09:00:00 -0400
 categories: systems
+description: "Implementing MPI broadcast, reduce, and allgather with only point-to-point calls, and why every collective is really a communication schedule."
 ---
 
 # Introduction

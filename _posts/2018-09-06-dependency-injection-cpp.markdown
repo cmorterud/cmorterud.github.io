@@ -3,13 +3,8 @@ layout: post
 title:  "Dependency Injection in C++"
 date:   2018-09-06 21:00:00 -0400
 categories: design
+description: "Dependency injection in C++ with examples: how passing an interface implementation into a class reduces coupling and makes code easier to test."
 ---
-<!-- You’ll find this post in your `_posts` directory. Go ahead and edit it and re-build the site to see your changes. You can rebuild the site in many different ways, but the most common way is to run `jekyll serve`, which launches a web server and auto-regenerates your site when a file is updated.
-
-To add new posts, simply add a file in the `_posts` directory that follows the convention `YYYY-MM-DD-name-of-post.ext` and includes the necessary front matter. Take a look at the source for this post to get an idea about how it works.
-
-Jekyll also offers powerful support for code snippets: -->
-
 This website is named after Dependency Injection because it was the first
 design pattern I was introduced to in my career. 
 

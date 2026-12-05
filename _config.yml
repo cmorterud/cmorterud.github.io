@@ -19,13 +19,28 @@ linkedin_url: https://www.linkedin.com/in/codymorterud/
 description: >- # this means to ignore newlines until "baseurl:"
   Software engineer focused on backend systems, distributed services, systems programming, and practical software design.
 baseurl: "" # the subpath of your site, e.g. /blog
-url: "https://codymorterud.github.io" # the base hostname & protocol for your site, e.g. http://example.com
+url: "https://codymorterud.com" # the base hostname & protocol for your site, e.g. http://example.com
 github_username:  CMorterud
 linkedin_username: codymorterud
 instagram_username: codysoftwaredev
 twitter_username: codysoftwaredev
 
-google_analytics: G-LGE9CFXZJJ
+# Analytics: the site code from your GoatCounter dashboard (the CODE in CODE.goatcounter.com)
+goatcounter_code: cmorterud
+
+# SEO: ties the site to its author in structured data (jekyll-seo-tag)
+social:
+  name: Cody Morterud
+  links:
+    - https://github.com/cmorterud
+    - https://www.linkedin.com/in/codymorterud/
+
+# Default preview image for pages and posts that do not set their own
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/images/cody-morterud.jpeg
 # Build settings
 markdown: kramdown
 theme: minima
