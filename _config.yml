@@ -26,7 +26,7 @@ instagram_username: codysoftwaredev
 twitter_username: codysoftwaredev
 
 # Analytics: the site code from your GoatCounter dashboard (the CODE in CODE.goatcounter.com)
-goatcounter_code:
+goatcounter_code: cmorterud
 
 # SEO: ties the site to its author in structured data (jekyll-seo-tag)
 social:
