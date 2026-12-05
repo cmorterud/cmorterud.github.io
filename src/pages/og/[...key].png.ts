@@ -5,7 +5,7 @@ import { SITE, SERIES, getPosts, fmtDate, isArchived } from '../../lib/site';
 export async function getStaticPaths() {
   const posts = await getPosts();
   const cards: { params: { key: string }; props: Card }[] = [
-    { params: { key: 'default' }, props: { kicker: 'codymorterud.com', title: SITE.tagline, meta: 'software engineer' } },
+    { params: { key: 'default' }, props: { kicker: 'codymorterud.com', title: 'Cody Morterud', meta: 'software engineer' } },
     {
       params: { key: 'projects/sim-engine' },
       props: { kicker: 'project / case study', title: 'sim-engine: a real-time strategy engine built with AI agents', meta: '117 units · deterministic' },

@@ -4,9 +4,8 @@ export const SITE = {
   url: 'https://codymorterud.com',
   name: 'Cody Morterud',
   title: 'Cody Morterud',
-  tagline: 'I build real-time systems, and I make them prove they work.',
   description:
-    'Cody Morterud is a software engineer who builds real-time systems and the tests that prove they work. Writing on deterministic simulation, distributed systems, parallel computing and verification.',
+    'Cody Morterud, software engineer. Writing on deterministic simulation, distributed systems, parallel computing and testing, and sim-engine, a real-time strategy game built with AI coding agents.',
   github: 'https://github.com/cmorterud',
   linkedin: 'https://www.linkedin.com/in/codymorterud/',
   goatcounter: 'https://cmorterud.goatcounter.com/count',
