@@ -85,3 +85,44 @@ export const personSchema = {
   sameAs: [SITE.github, SITE.linkedin],
   knowsAbout: ['Real-time systems', 'Deterministic simulation', 'Distributed systems', 'Parallel computing', 'Software verification'],
 };
+
+/** schema.org VideoGame for a project page; the game itself lives on its own domain. */
+export function gameSchema(g: {
+  page: string;
+  name: string;
+  description: string;
+  url: string;
+  source: string;
+  genre: string[];
+  screenshots: string[];
+}) {
+  return {
+    '@type': ['VideoGame', 'SoftwareApplication'],
+    '@id': `${absolute(g.page)}#game`,
+    name: g.name,
+    description: g.description,
+    url: g.url,
+    sameAs: [g.url, g.source],
+    mainEntityOfPage: absolute(g.page),
+    genre: g.genre,
+    gamePlatform: 'Web browser',
+    operatingSystem: 'Web browser',
+    applicationCategory: 'GameApplication',
+    playMode: 'SinglePlayer',
+    isAccessibleForFree: true,
+    license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+    image: absolute(ogImagePath(g.page.replace(/^\/|\/$/g, ''))),
+    screenshot: g.screenshots.map((s) => absolute(s)),
+    author: { '@id': personSchema['@id'] },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: g.url },
+  };
+}
+
+export const breadcrumbs = (name: string, page: string) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Projects', item: absolute('/projects/') },
+    { '@type': 'ListItem', position: 3, name, item: absolute(page) },
+  ],
+});

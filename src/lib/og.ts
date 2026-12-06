@@ -22,10 +22,46 @@ export interface Card {
   title: string;
   /** Footer on the right, e.g. a date. */
   meta?: string;
+  /** Optional picture filling the right half, as a path under public/. */
+  image?: string;
+}
+
+const dataUri = (file: string) => {
+  const bytes = fs.readFileSync(path.join(process.cwd(), 'public', file));
+  const type = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+  return `data:${type};base64,${bytes.toString('base64')}`;
+};
+
+/** A 1200x630 card: name and facts on the left, a screenshot on the right. */
+async function renderImageCard({ kicker, title, meta, image }: Card & { image: string }) {
+  const textW = 560;
+  const tree = h(
+    'div',
+    { width: 1200, height: 630, display: 'flex', backgroundColor: C.bg, color: C.fg, fontFamily: 'Plex' },
+    [
+      h('div', { position: 'absolute', top: 0, left: 0, width: 1200, height: 8, backgroundColor: C.accent }),
+      h(
+        'div',
+        { width: textW - 128, height: 630 - 128, display: 'flex', flexDirection: 'column', padding: '64px 64px' },
+        [
+          h('div', { display: 'flex', fontSize: 26, fontWeight: 600, color: C.muted, letterSpacing: 2 }, kicker.toUpperCase()),
+          h('div', { display: 'flex', flexGrow: 1, alignItems: 'center', fontSize: 72, fontWeight: 600, lineHeight: 1.05, letterSpacing: -1.5 }, title),
+          h('div', { display: 'flex', flexDirection: 'column', gap: 6, borderTop: `2px solid ${C.line}`, paddingTop: 24, fontSize: 26, color: C.muted }, [
+            ...(meta ?? '').split(' · ').map((line) => h('div', { display: 'flex' }, line)),
+            h('div', { display: 'flex', color: C.fg, marginTop: 6 }, 'Cody Morterud'),
+          ]),
+        ],
+      ),
+      { type: 'img', props: { src: dataUri(image), width: 1200 - textW, height: 630, style: { width: 1200 - textW, height: 630, objectFit: 'cover' } } },
+    ],
+  );
+  const svg = await satori(tree as never, { width: 1200, height: 630, fonts });
+  return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
 }
 
 /** Render a 1200x630 social card in the site's style. */
-export async function renderCard({ kicker, title, meta }: Card) {
+export async function renderCard({ kicker, title, meta, image }: Card) {
+  if (image) return renderImageCard({ kicker, title, meta, image });
   const size = title.length > 70 ? 60 : title.length > 40 ? 72 : 84;
   const tree = h(
     'div',

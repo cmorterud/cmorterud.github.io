@@ -8,7 +8,11 @@ export async function getStaticPaths() {
     { params: { key: 'default' }, props: { kicker: 'codymorterud.com', title: 'Cody Morterud', meta: 'Software engineer' } },
     {
       params: { key: 'projects/calculus-belli' },
-      props: { kicker: 'Project', title: 'Calculus Belli: a real-time strategy game built with AI agents', meta: '117 units · deterministic' },
+      props: { kicker: 'Browser game', title: 'Calculus Belli', meta: 'Real-time strategy · calculusbelli.com', image: 'assets/projects/calculus-belli/torpedo-swarm.jpg' },
+    },
+    {
+      params: { key: 'projects/bellum-magnum' },
+      props: { kicker: 'Browser game', title: 'Bellum Magnum', meta: 'WW1 trench shooter · bellummagnum.com', image: 'assets/projects/bellum-magnum/zero-hour.jpg' },
     },
   ];
   for (const p of posts) {

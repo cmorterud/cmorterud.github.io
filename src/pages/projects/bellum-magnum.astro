@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import { SITE, personSchema, gameSchema, breadcrumbs } from '../../lib/site';
+
+const page = '/projects/bellum-magnum/';
+const media = '/assets/projects/bellum-magnum';
+const description =
+  'Bellum Magnum: a free First World War trench shooter in the browser by Cody Morterud. Bot battles of up to 64 soldiers a side across ten maps, including Ypres, Verdun and Gallipoli, with artillery, gas and tanks.';
+const shots = [
+  { src: `${media}/zero-hour.jpg`, alt: 'A creeping barrage lands on the German line at zero hour', width: 960, height: 480 },
+  { src: `${media}/spring-offensive.jpg`, alt: 'A British squad forms up in the morning fog on Spring Offensive', width: 960, height: 540 },
+  { src: `${media}/verdun.jpg`, alt: 'French troops in the shell-stripped woods at Verdun', width: 640, height: 400 },
+  { src: `${media}/gallipoli.jpg`, alt: 'Boats land troops on the beach at Gallipoli', width: 640, height: 400 },
+];
+const jsonLd = [
+  gameSchema({
+    page,
+    name: 'Bellum Magnum',
+    description: 'A free First World War trench shooter that runs in the browser: 50 v 50 bot battles across Ypres, Verdun and other fronts, with artillery, gas, tanks and destructible trenches.',
+    url: SITE.bellumMagnum,
+    source: 'https://github.com/cmorterud/sector-control',
+    genre: ['First-person shooter', 'Third-person shooter', 'War'],
+    screenshots: [`${media}/barrage.jpg`, ...shots.map((s) => s.src)],
+  }),
+  personSchema,
+  breadcrumbs('Bellum Magnum', page),
+];
+---
+<Base title="Bellum Magnum: a WW1 trench shooter in the browser" description={description} og="projects/bellum-magnum" jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
+      <h1>Bellum Magnum</h1>
+      <p class="lede">First World War trench shooter in the browser. Battles against bots, up to 64 soldiers a side.</p>
+      <div class="actions">
+        <a class="button primary" href={SITE.bellumMagnum}>Play at bellummagnum.com ↗</a>
+        <a class="button" href="https://github.com/cmorterud/sector-control">Source</a>
+      </div>
+    </header>
+
+    <Gallery
+      video={{ src: `${media}/barrage.mp4`, poster: `${media}/barrage.jpg`, label: 'A British barrage lands on the German line at Ypres', width: 640, height: 360 }}
+      shots={shots}
+    />
+
+    <div class="layout section">
+      <div>
+        <section>
+          <h2 class="h">Fronts</h2>
+          <ul class="list">
+            <li>Ypres, August 1917, in the rain, by day and by night</li>
+            <li>Verdun, June 1916</li>
+            <li>Gallipoli, August 1915</li>
+            <li>Spring Offensive, Village front, Lighthouse point, Fort Vaux, a Zeppelin above the clouds, and a training camp</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="facts panel" aria-label="Project facts">
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Battles</th><td>You and bots, up to 64 soldiers a side</td></tr>
+            <tr><th scope="row">Maps</th><td>10</td></tr>
+            <tr><th scope="row">Arsenal</th><td>Rifles, machine guns, mortars, flamethrowers, artillery, gas, tanks</td></tr>
+            <tr><th scope="row">Destruction</th><td>Craters, cut wire, collapsing buildings</td></tr>
+            <tr><th scope="row">Built with</th><td>TypeScript, PlayCanvas</td></tr>
+            <tr><th scope="row">Plays on</th><td>Desktop browser, keyboard and mouse</td></tr>
+            <tr><th scope="row">Price</th><td>Free, no sign-in</td></tr>
+            <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .h {
+    font-size: 1.1rem;
+    margin: 0 0 0.75rem;
+  }
+  .list {
+    margin: 0;
+    padding-left: 1.2rem;
+    max-width: var(--measure);
+  }
+  .list li + li {
+    margin-top: 0.4rem;
+  }
+  .facts {
+    position: sticky;
+    top: 2rem;
+    overflow: hidden;
+  }
+  .facts .spec th {
+    width: 7.5rem;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      position: static;
+      order: -1;
+    }
+  }
+</style>
