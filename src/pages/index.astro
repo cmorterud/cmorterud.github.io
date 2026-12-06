@@ -34,136 +34,135 @@ const jsonLd = [
 ];
 ---
 <Base title="Cody Morterud, software engineer" bareTitle description={SITE.description} jsonLd={jsonLd}>
-  <section class="hero wrap">
-    <img class="portrait" src="/assets/images/cody-morterud.jpeg" alt="Cody Morterud" width="640" height="640" />
-    <div>
-      <h1>Cody Morterud</h1>
-      <p class="links mono small">
-        <a href={SITE.github} rel="me">GitHub</a>
-        <a href={SITE.linkedin} rel="me">LinkedIn</a>
-        <a href="/about/">About</a>
-        <a href="/feed.xml">RSS</a>
-      </p>
-    </div>
-  </section>
+  <div class="wrap">
+    <section class="hero">
+      <img class="portrait" src="/assets/images/cody-morterud.jpeg" alt="Cody Morterud" width="640" height="640" />
+      <div>
+        <h1>Cody Morterud</h1>
+        <p class="role">Senior software engineer, Michigan</p>
+        <p class="links">
+          <a href={SITE.github} rel="me">GitHub</a>
+          <a href={SITE.linkedin} rel="me">LinkedIn</a>
+          <a href="/about/">About</a>
+        </p>
+      </div>
+    </section>
 
-  <section class="wrap section">
-    <div class="section-head">
-      <h2>Projects</h2>
-      <a href="/projects/">all →</a>
-    </div>
-    <a class="project-card panel" href="/projects/sim-engine/">
-      <h3>sim-engine</h3>
-      <p>Real-time strategy game in the browser. Specified and playtested by me, coded by AI agents.</p>
-      <ul class="facts mono small">
-        <li><span>117</span> units and structures</li>
-        <li><span>91</span> damage-per-second test cases</li>
-        <li><span>4</span> bugs found by tests, not playtests</li>
-      </ul>
-    </a>
-  </section>
+    <section class="section">
+      <div class="section-head">
+        <h2>Projects</h2>
+        <a href="/projects/">All projects</a>
+      </div>
+      <a class="project" href="/projects/sim-engine/">
+        <div>
+          <h3>sim-engine</h3>
+          <p>Real-time strategy game in the browser. Specified and playtested by me, coded by AI agents.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>117</dt><dd>units and structures</dd></div>
+          <div><dt>91</dt><dd>damage-per-second test cases</dd></div>
+          <div><dt>4</dt><dd>bugs found by tests, not playtests</dd></div>
+        </dl>
+      </a>
+    </section>
 
-  <section class="wrap section">
-    <div class="section-head">
-      <h2>Selected writing</h2>
-      <a href="/writing/">all {posts.length} posts →</a>
-    </div>
-    <PostList posts={featured} />
-  </section>
+    <section class="section">
+      <div class="section-head">
+        <h2>Selected writing</h2>
+        <a href="/writing/">All {posts.length} posts</a>
+      </div>
+      <PostList posts={featured} />
+    </section>
+  </div>
 </Base>
 
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 2.75rem;
+    display: flex;
+    gap: 2rem;
     align-items: center;
-    padding-block: 5rem 1rem;
+    padding-block: 5.5rem 1rem;
   }
   .portrait {
-    width: 11rem;
-    height: 11rem;
-    border-radius: 6px;
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    width: 7.5rem;
+    height: 7.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
   }
   h1 {
-    font-size: clamp(2.1rem, 4.6vw, 3.3rem);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-    margin: 0 0 1.25rem;
-    max-width: 22ch;
+    font-size: clamp(2rem, 4.2vw, 2.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    margin: 0;
   }
-  h1 em {
-    font-style: normal;
-    color: var(--accent);
+  .role {
+    margin: 0.4rem 0 0;
+    font-size: 1.125rem;
+    color: var(--muted);
   }
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
-    margin: 0;
+    gap: 1.5rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.9375rem;
   }
-  .links a {
-    text-decoration: none;
-  }
-  .project-card {
+  .project {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'title facts' 'text facts';
-    gap: 0.4rem 2rem;
+    gap: 1rem 3rem;
     align-items: center;
-    padding: 1.5rem 1.75rem;
-    margin-top: 1.25rem;
+    padding: 1.5rem 0 0.5rem;
     text-decoration: none;
     color: var(--fg);
   }
-  .project-card:hover {
-    border-color: var(--accent);
+  .project h3 {
+    font-size: 1.2rem;
+    margin: 0 0 0.3rem;
   }
-  .project-card h3 {
-    grid-area: title;
-    font-size: 1.4rem;
-    margin: 0;
-    align-self: end;
+  .project:hover h3 {
+    color: var(--accent);
   }
-  .project-card p {
-    grid-area: text;
+  .project p {
     margin: 0;
     color: var(--muted);
-    align-self: start;
   }
   .facts {
-    grid-area: facts;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    color: var(--muted);
     display: grid;
-    gap: 0.4rem;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
   }
-  .facts span {
-    display: inline-block;
-    min-width: 3ch;
-    color: var(--accent);
-    font-size: 1.05rem;
+  .facts div {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
   }
-  @media (max-width: 760px) {
+  .facts dt {
+    width: 2rem;
+    flex: none;
+    text-align: right;
+    font-weight: 600;
+    color: var(--fg-strong);
+  }
+  .facts dd {
+    margin: 0;
+  }
+  @media (max-width: 720px) {
     .hero {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
+      flex-direction: column;
+      align-items: flex-start;
       padding-top: 3rem;
+      gap: 1.25rem;
     }
     .portrait {
-      width: 7rem;
-      height: 7rem;
+      width: 5rem;
+      height: 5rem;
     }
-    .project-card {
+    .project {
       grid-template-columns: 1fr;
-      grid-template-areas: 'title' 'text' 'facts';
-    }
-    .facts {
-      margin-top: 0.75rem;
     }
   }
 </style>
