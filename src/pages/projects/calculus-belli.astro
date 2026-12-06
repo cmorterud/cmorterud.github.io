@@ -1,37 +1,35 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import { SITE, getListedPosts, personSchema, absolute, ogImagePath } from '../../lib/site';
+import Gallery from '../../components/Gallery.astro';
+import { SITE, getListedPosts, personSchema, gameSchema, breadcrumbs } from '../../lib/site';
 
+const page = '/projects/calculus-belli/';
+const media = '/assets/projects/calculus-belli';
 const posts = (await getListedPosts()).filter((p) => p.data.series === 'sim-engine');
-const url = absolute('/projects/calculus-belli/');
 const description =
-  'Case study: Calculus Belli, a deterministic real-time strategy game with 117 units, specified and playtested by Cody Morterud and built by AI coding agents, with tests that check every unit against its own data.';
+  'Calculus Belli: a free real-time strategy game in the browser by Cody Morterud. 96 units and structures across land, sea and air, a deterministic Rust engine tested to 5,000 units, written by AI coding agents.';
+const shots = [
+  { src: `${media}/battle-at-the-pass.jpg`, alt: 'Tanks storm a land bridge into heavy walkers under their shields', width: 960, height: 600 },
+  { src: `${media}/coastal-assault.jpg`, alt: 'Hovercraft run up a beach while cruisers shell the shore', width: 960, height: 600 },
+  { src: `${media}/fleet-against-air.jpg`, alt: 'Fighters and gunships over a fleet', width: 960, height: 600 },
+  { src: `${media}/strategic-strike.jpg`, alt: 'A strategic missile strikes a shielded base in the hills', width: 960, height: 600 },
+];
 const jsonLd = [
-  {
-    '@type': 'SoftwareApplication',
-    '@id': `${url}#app`,
+  gameSchema({
+    page,
     name: 'Calculus Belli',
-    description: 'A deterministic real-time strategy game engine that runs in the browser, with 117 units and structures across land, sea and air.',
+    description: 'A free real-time strategy game that runs in the browser: build an economy, out-produce your opponent across land, sea and air, and destroy their commander.',
     url: SITE.calculusBelli,
-    applicationCategory: 'GameApplication',
-    operatingSystem: 'Web browser',
-    image: absolute(ogImagePath('projects/calculus-belli')),
-    author: { '@id': personSchema['@id'] },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  },
+    source: 'https://github.com/cmorterud/sim-engine',
+    genre: ['Real-time strategy', 'Strategy'],
+    screenshots: [`${media}/torpedo-swarm.jpg`, ...shots.map((s) => s.src)],
+  }),
   personSchema,
-  {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-      { '@type': 'ListItem', position: 2, name: 'Projects', item: absolute('/projects/') },
-      { '@type': 'ListItem', position: 3, name: 'Calculus Belli', item: url },
-    ],
-  },
+  breadcrumbs('Calculus Belli', page),
 ];
 ---
-<Base title="Calculus Belli: a real-time strategy game built with AI agents" description={description} og="projects/calculus-belli" jsonLd={jsonLd}>
+<Base title="Calculus Belli: a real-time strategy game in the browser" description={description} og="projects/calculus-belli" jsonLd={jsonLd}>
   <div class="wrap">
     <header class="page-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
@@ -39,18 +37,33 @@ const jsonLd = [
       <p class="lede">Real-time strategy game in the browser. I write the spec and playtest it; AI coding agents write the code.</p>
       <div class="actions">
         <a class="button primary" href={SITE.calculusBelli}>Play at calculusbelli.com ↗</a>
+        <a class="button" href="https://github.com/cmorterud/sim-engine">Source</a>
       </div>
     </header>
 
-    <div class="layout">
+    <Gallery
+      video={{ src: `${media}/torpedo-swarm.mp4`, poster: `${media}/torpedo-swarm.jpg`, label: 'Torpedo bombers fan out over the islands and attack an escorted fleet', width: 960, height: 600 }}
+      shots={shots}
+    />
+
+    <div class="layout section">
       <div>
         <section>
           <h2 class="h">Bugs found by data-driven tests, not by playing</h2>
-          <ul class="bugs">
+          <ul class="list">
             <li>A moving frigate landed 40% of its expected damage: new move orders stalled units for a tick.</li>
             <li>Everything cost up to 1.4% too much: a medium tank cost 40.33 instead of 40.</li>
             <li>A side with only an army left skipped shield upkeep, freezing its mobile shields.</li>
             <li>A heavy transport loading 28 tanks took on 18.</li>
+          </ul>
+        </section>
+        <section class="section">
+          <h2 class="h">In the game</h2>
+          <ul class="list">
+            <li><a href="https://calculusbelli.com/?tutorial">Tutorial</a></li>
+            <li><a href="https://calculusbelli.com/?campaign">Campaign</a></li>
+            <li><a href="https://calculusbelli.com/?watch&map=highland&seed=223&view=all">Watch the AI play itself</a></li>
+            <li><a href="https://calculusbelli.com/?units">Unit database</a></li>
           </ul>
         </section>
         <section class="section" id="writing">
@@ -62,12 +75,14 @@ const jsonLd = [
       <aside class="facts panel" aria-label="Project facts">
         <table class="spec">
           <tbody>
-            <tr><th scope="row">Units</th><td>117, across land, sea and air</td></tr>
-            <tr><th scope="row">Simulation</th><td>Deterministic</td></tr>
-            <tr><th scope="row">Language</th><td>Rust</td></tr>
-            <tr><th scope="row">DPS tests</th><td>91 cases, every weapon</td></tr>
+            <tr><th scope="row">Units</th><td>96 units and structures, land, sea and air</td></tr>
+            <tr><th scope="row">Scale</th><td>Tested to 5,000 units and 2,000 shells</td></tr>
+            <tr><th scope="row">Simulation</th><td>Deterministic, fixed-point; same result on Linux, Windows and macOS</td></tr>
+            <tr><th scope="row">Code</th><td>About 62,000 lines of Rust, 1,131 tests</td></tr>
+            <tr><th scope="row">Maps</th><td>5, plus a generator</td></tr>
             <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
             <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
+            <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
             <tr><th scope="row">Earlier name</th><td>sim-engine</td></tr>
           </tbody>
         </table>
@@ -93,12 +108,12 @@ const jsonLd = [
     font-size: 1.1rem;
     margin: 0 0 0.75rem;
   }
-  .bugs {
+  .list {
     margin: 0;
     padding-left: 1.2rem;
     max-width: var(--measure);
   }
-  .bugs li + li {
+  .list li + li {
     margin-top: 0.4rem;
   }
   .facts {
