@@ -9,7 +9,7 @@ import Base from '../../layouts/Base.astro';
     <a class="card panel" href="/projects/sim-engine/">
       <h2>sim-engine</h2>
       <p>Real-time strategy game in the browser. 117 units and structures, each tested against its own data.</p>
-      <p class="mono small tags">2026 · rust · ai coding agents</p>
+      <p class="tags">2026 · Rust · AI coding agents</p>
     </a>
   </div>
 </Base>
@@ -23,10 +23,13 @@ import Base from '../../layouts/Base.astro';
     max-width: 48rem;
   }
   .card:hover {
-    border-color: var(--accent);
+    border-color: var(--line-strong);
+  }
+  .card:hover h2 {
+    color: var(--accent);
   }
   .card h2 {
-    font-size: 1.6rem;
+    font-size: 1.3rem;
     margin: 0 0 0.5rem;
   }
   .card p:not(.label) {
@@ -35,6 +38,6 @@ import Base from '../../layouts/Base.astro';
   }
   .card .tags {
     margin-top: 1rem !important;
-    color: var(--accent) !important;
+    font-size: 0.875rem;
   }
 </style>

@@ -5,14 +5,14 @@ import { SITE, SERIES, getPosts, fmtDate, isArchived } from '../../lib/site';
 export async function getStaticPaths() {
   const posts = await getPosts();
   const cards: { params: { key: string }; props: Card }[] = [
-    { params: { key: 'default' }, props: { kicker: 'codymorterud.com', title: 'Cody Morterud', meta: 'software engineer' } },
+    { params: { key: 'default' }, props: { kicker: 'codymorterud.com', title: 'Cody Morterud', meta: 'Software engineer' } },
     {
       params: { key: 'projects/sim-engine' },
-      props: { kicker: 'project / case study', title: 'sim-engine: a real-time strategy engine built with AI agents', meta: '117 units · deterministic' },
+      props: { kicker: 'Project', title: 'sim-engine: a real-time strategy engine built with AI agents', meta: '117 units · deterministic' },
     },
   ];
   for (const p of posts) {
-    const kicker = p.data.series ? `writing / ${SERIES[p.data.series].title}` : isArchived(p) ? 'writing / archive' : 'writing';
+    const kicker = p.data.series ? `Writing · ${SERIES[p.data.series].title}` : isArchived(p) ? 'Writing · Archive' : 'Writing';
     cards.push({ params: { key: `writing/${p.id}` }, props: { kicker, title: p.data.title, meta: fmtDate(p.data.date) } });
   }
   return cards;

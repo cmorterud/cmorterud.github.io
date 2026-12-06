@@ -34,7 +34,7 @@ const jsonLd = [
 <Base title="sim-engine: a real-time strategy engine built with AI agents" description={description} og="projects/sim-engine" jsonLd={jsonLd}>
   <div class="wrap">
     <header class="page-head">
-      <nav class="crumbs mono small" aria-label="Breadcrumb"><a href="/">home</a> / <a href="/projects/">projects</a></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
       <h1>sim-engine</h1>
       <p class="lede">Real-time strategy game in the browser. I write the spec and playtest it; AI coding agents write the code.</p>
       <div class="actions">
@@ -76,14 +76,6 @@ const jsonLd = [
 </Base>
 
 <style>
-  .crumbs {
-    color: var(--muted);
-    margin-bottom: 1.25rem;
-  }
-  .crumbs a {
-    color: var(--muted);
-    text-decoration: none;
-  }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -92,12 +84,12 @@ const jsonLd = [
   }
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, var(--measure)) minmax(16rem, 22rem);
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
     gap: 3.5rem;
     align-items: start;
   }
   .h {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     margin: 0 0 0.75rem;
   }
   .bugs {
@@ -110,11 +102,11 @@ const jsonLd = [
   }
   .facts {
     position: sticky;
-    top: 5rem;
+    top: 2rem;
     overflow: hidden;
   }
   .facts .spec th {
-    width: 8.5rem;
+    width: 7.5rem;
   }
   @media (max-width: 960px) {
     .layout {

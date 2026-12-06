@@ -60,27 +60,25 @@ const jsonLd = [
   <article class="narrow post">
     <header class="post-head">
       {!d.unlisted && (
-        <nav class="crumbs mono small" aria-label="Breadcrumb">
-          <a href="/">home</a> / <a href={parent.path}>{parent.name.toLowerCase()}</a>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a> / <a href={parent.path}>{parent.name}</a>
         </nav>
       )}
       <h1>{d.title}</h1>
-      <table class="spec panel">
-        <tbody>
-          <tr><th scope="row">Published</th><td><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></td></tr>
-          {d.updated && <tr><th scope="row">Updated</th><td><time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></td></tr>}
-          <tr><th scope="row">Reading time</th><td>{readingMinutes(post)} min</td></tr>
-          {series && (
-            <tr><th scope="row">Series</th><td><a href={`/writing/#${d.series}`}>{series.title}</a>{inSeries.length > 1 && ` · part ${seriesIndex + 1} of ${inSeries.length}`}</td></tr>
-          )}
-        </tbody>
-      </table>
+      <p class="post-meta">
+        <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+        {d.updated && <span>Updated <time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></span>}
+        <span>{readingMinutes(post)} min read</span>
+        {series && (
+          <span><a href={`/writing/#${d.series}`}>{series.title}</a>{inSeries.length > 1 && `, part ${seriesIndex + 1} of ${inSeries.length}`}</span>
+        )}
+      </p>
     </header>
     <div class="prose">
       <Content />
     </div>
     {series && inSeries.length > 1 && (
-      <aside class="series-nav panel" aria-label="More in this series">
+      <aside class="series-nav" aria-label="More in this series">
         <p class="label">{series.title}</p>
         <ol>
           {inSeries.map((p) => (
@@ -89,8 +87,8 @@ const jsonLd = [
         </ol>
       </aside>
     )}
-    <footer class="post-foot mono small">
-      <a href={d.unlisted ? '/' : parent.path}>← {d.unlisted ? 'home' : `all ${parent.name.toLowerCase()}`}</a>
+    <footer class="post-foot">
+      <a href={d.unlisted ? '/' : parent.path}>← {d.unlisted ? 'Home' : `All ${parent.name.toLowerCase()}`}</a>
       <a href="/feed.xml">RSS</a>
     </footer>
   </article>
@@ -98,36 +96,40 @@ const jsonLd = [
 
 <style>
   .post-head {
-    padding-block: 3rem 2.25rem;
-  }
-  .crumbs {
-    color: var(--muted);
-    margin-bottom: 1.25rem;
-  }
-  .crumbs a {
-    color: var(--muted);
-    text-decoration: none;
-  }
-  .crumbs a:hover {
-    color: var(--accent);
+    padding-block: 4rem 2.5rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line);
   }
   h1 {
-    font-size: clamp(2rem, 4.5vw, 2.8rem);
-    margin: 0 0 1.5rem;
+    font-size: clamp(1.9rem, 4.2vw, 2.5rem);
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
   }
-  .spec {
-    max-width: 30rem;
-    border-collapse: separate;
-    border-spacing: 0;
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .post-meta > * + *::before {
+    content: '·';
+    margin-inline: 0.6rem;
+  }
+  .post-meta a {
+    color: var(--muted);
   }
   .series-nav {
-    margin-top: 3.5rem;
+    margin-top: 4rem;
     padding: 1.25rem 1.5rem;
+    background: var(--subtle);
+    border-radius: 8px;
   }
   .series-nav ol {
     margin: 0;
     padding-left: 1.25rem;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
   }
   .series-nav li + li {
     margin-top: 0.35rem;
@@ -139,8 +141,13 @@ const jsonLd = [
     margin-top: 3rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--line);
+    font-size: 0.9rem;
   }
   .post-foot a {
+    color: var(--muted);
     text-decoration: none;
+  }
+  .post-foot a:hover {
+    color: var(--fg-strong);
   }
 </style>
