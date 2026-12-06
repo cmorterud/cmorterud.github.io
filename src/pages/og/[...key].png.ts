@@ -7,8 +7,8 @@ export async function getStaticPaths() {
   const cards: { params: { key: string }; props: Card }[] = [
     { params: { key: 'default' }, props: { kicker: 'codymorterud.com', title: 'Cody Morterud', meta: 'Software engineer' } },
     {
-      params: { key: 'projects/sim-engine' },
-      props: { kicker: 'Project', title: 'sim-engine: a real-time strategy engine built with AI agents', meta: '117 units · deterministic' },
+      params: { key: 'projects/calculus-belli' },
+      props: { kicker: 'Project', title: 'Calculus Belli: a real-time strategy game built with AI agents', meta: '117 units · deterministic' },
     },
   ];
   for (const p of posts) {
