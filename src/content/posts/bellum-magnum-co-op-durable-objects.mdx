@@ -1,0 +1,245 @@
+---
+title: "How we got a 64-a-side WW1 browser shooter's co-op running on Cloudflare Durable Objects"
+date: 2026-12-06T13:00:00-05:00
+description: "Bellum Magnum's co-op runs one Cloudflare Durable Object per room as the authoritative server. Server rewind for fair hits, live profiling from CI, a rejoin loop caused by a 4.6 MB destruction history, and moving the whole game to one origin."
+---
+import CoopFlow from '../../components/CoopFlow.astro';
+
+# Starting point
+
+[Bellum Magnum](https://bellummagnum.com) is a First World War trench shooter
+that runs in the browser, built with TypeScript and PlayCanvas. It began as a
+single-player game: battles against bots of up to 64 soldiers a side, with
+artillery, gas, tanks and ground that craters under shellfire. The simulation
+and the bots all ran in the page.
+
+Going online meant running that simulation on a server and turning the page
+into a client that sends inputs and draws what comes back. The server is a
+Cloudflare Worker, and each co-op room is one Durable Object, looked up by the room's name. The object holds the room's
+`Game`, owns the WebSockets, and runs the battle on a `setInterval` at 30 ticks
+a second. It works out how many ticks it owes from the wall clock and runs up
+to four in one timer callback to catch up. A player whose socket backs up past
+512 KB is dropped rather than left to fall further behind.
+
+The first deploy ([PR 164](https://github.com/cmorterud/sector-control/pull/164))
+ran `wrangler deploy` from GitHub Actions after CI passed on main, from the
+same commit Pages published. It served one map, Fort Vaux, for two players, on
+the free Workers plan, which includes SQLite-backed Durable Objects.
+
+[PR 228](https://github.com/cmorterud/sector-control/pull/228) opened co-op to
+every battlefield except the Training Grounds. Two problems came with it.
+
+**Destruction.** Craters, cut wire and collapsing buildings change the map
+under both players. The room sends each destruction change as an event, and
+every client replays them in order on its own copy of the map. A player who joins late or reloads gets the round's
+whole history in their first packet. If a client detects a gap in the sequence,
+it rejoins to get the history again. A test plays every co-op map for 20 seconds
+and checks that a live client and a late joiner both end with the server's exact
+destruction state.
+
+**Size.** Each soldier costs about 450 bytes, 15 times a second, to each player.
+Co-op is capped at 32 a side by one constant, `coopMaxTeamSize`. Snapshot numbers
+are rounded to three decimals and fallen weapons go without their physics, which
+took a 32-a-side snapshot from about 75 KB to under 48 KB.
+
+One Worker-specific detail: bundling every map eagerly took module start-up to
+2.6 seconds, past the Worker's start-up limit. Maps are now imported when a room
+first needs one. Start-up is about 70 ms, and the first room on a big map pays
+about a second inside its join message. Simulating Spring Offensive at 32 a side
+costs 8 to 9 ms a tick against a 33 ms budget.
+
+<CoopFlow />
+
+# Making hits fair
+
+Players see the battle 100 to 250 ms in the past: their input takes half a round
+trip to arrive, and the snapshot on screen took the other half plus the playout
+delay. Rounds were judged against where the bots stood on the server, so a shot
+at a running bot landed behind him.
+
+[PR 241](https://github.com/cmorterud/sector-control/pull/241) adds server
+rewind. Every input carries `view`, the server tick the screen was drawing. The
+room keeps a ring buffer of soldier hit poses for the last 14 ticks, and judges
+that player's rounds against soldiers as they stood that many ticks ago, along
+the round's whole flight. Walls, tanks and periscope mirrors stay where they are
+now, and the wound lands on the soldier where he is now. `view` is the only new
+thing the server trusts, and it is clamped to 0 to 12 ticks (400 ms) behind the
+firing tick.
+
+We chose rewind over client-reported hits because rounds here are real
+projectiles at 288 m/s that pass through timber, glance off tank plates and
+suppress. Client-reported hits would mean duplicating all of that in the
+browser and then trusting it. The usual cost of favouring the
+shooter is that a target gets hit just after reaching cover. Here every target
+is a bot, so nobody feels cheated.
+
+In the test, a guest fires at a bot running 5 m/s across their sights 8 m away,
+aiming where a 100 ms late screen shows him. The shot hits with `view` and
+misses without it.
+
+# Measuring the live game
+
+Local tests ran over a simulated link. To get real numbers,
+[PR 244](https://github.com/cmorterud/sector-control/pull/244)
+added a recorder to the game. Add `&netprofile` to an invite link, or press F9,
+and the client records frame times plus, for every snapshot, its arrival, size,
+parse time, gap, queue depth, jitter and input round trip. While a player is
+recording, the room adds its own one-second windows to that player's snapshots:
+ticks run, ticks owed, timer gaps and unsent socket bytes. `npm run profile:net`
+turns the two players'
+files into a side-by-side summary.
+
+A Worker can't time its own CPU, because its clock stands still while code
+runs, so a room short of CPU shows up as fewer than 30 ticks a second and as
+ticks owed. Per-invocation logs had to stay off: every player input is a Durable Object invocation, about 60 a second in a
+match, which would use the free plan's 200,000 log events a day within an hour.
+The room logs one JSON line a minute instead, and `GET /coop/<room>/stats`
+returns the live numbers, keyed by the private room code.
+
+[PR 256](https://github.com/cmorterud/sector-control/pull/256) made it routine.
+A weekly GitHub Actions workflow, also runnable by hand, starts two headless
+Chromium players against the live site and the live Worker in a separate
+`-profile` room, plays a few minutes, and attaches both profiles, the room's
+`/stats` and a summary to the run. The runners draw with SwiftShader at about one
+frame a second, so the window is 320×200 to keep the main thread idle. At
+960×640 every snapshot queued behind a 350 ms frame.
+
+The first manual run, at 180 seconds, went green and saved no profile
+([PR 260](https://github.com/cmorterud/sector-control/pull/260)). The `seconds`
+input arrived as `180.0`. Bash's `$(( ))` rejected it, `COOP_PROFILE_SECONDS`
+stayed unset, and the script quietly fell back to the plain join test. The fix
+strips the fraction, clamps to 30 to 270 seconds and fails loudly on anything
+that isn't a number.
+
+# The rejoin loop
+
+A later live run, on Spring Offensive at 32 a side for 180 seconds, looked
+healthy on the server: 30 ticks a second, nothing owed, a 33 ms timer gap. The
+players' files told a different story. From 77 seconds on, both players dropped
+and rejoined every 11 seconds or so.
+
+The cause was a loop:
+
+1. A player rejoins.
+2. The room sends the round's whole destruction history in the first packet. By
+   then it was up to 4.6 MB.
+3. The page spends seconds parsing and replaying it. Snapshots pile up behind it.
+4. The 5-second "no snapshot" watchdog fires before those snapshots are handled.
+   The client declares the connection lost and rejoins. Back to step 1.
+
+Most of the history was shell craters. Each change listed every ground cell it
+dug, like this:
+
+```json
+{"key":"-46,-201","depth":1.7496885576105425}
+```
+
+That was 93% of the history's bytes.
+[PR 267](https://github.com/cmorterud/sector-control/pull/267) sends the cells
+as runs along z with depths in whole micrometres, `[x, z, count, depth, depth,
+…]`, and the client turns them back into the same keys, within 1 µm. Measured
+locally on Spring Offensive after 200 seconds:
+
+| | Before | After |
+|---|---|---|
+| Rejoin history | 4.7 MB | 1.5 MB |
+| History parse time | 71 ms | 15 ms |
+| Destruction events | ~31 KB/s | ~8 KB/s |
+
+The other half was the watchdog. A timer that fires more than 500 ms late means
+the page itself was blocked, by a long frame or a big rejoin, not that the
+network went quiet. In that case the watchdog now looks again 250 ms later
+before it gives up on the connection.
+
+[PR 268](https://github.com/cmorterud/sector-control/pull/268) went after the
+steady-state snapshot from the same profile. A soldier's side, kit, weapon,
+score, gas mask and wound marks rarely change, but they went to every player 15
+times a second for all 66 soldiers. The room now sends that card only when it
+changes, and each client keeps the last copy. Fallen weapons lying still, up to
+40 records and about 12.6 KB in every snapshot, now go out once when they come to
+rest, followed by a list of resting ids. A rejoining player gets every card with
+the history, and a client that finds a copy missing rejoins.
+
+| Spring Offensive, 32 a side | Before | After |
+|---|---|---|
+| Snapshot (raw) | 39.9 KB | 17.7 KB |
+| Events | 34 KB/s | 15 KB/s |
+| Per player (raw) | ~630 KB/s | ~280 KB/s |
+
+WebSocket compression is on, so less than that goes over the wire.
+
+# Opening it up
+
+[PR 269](https://github.com/cmorterud/sector-control/pull/269) raised rooms to
+four players. A round starts with two; a third and fourth can join at any time,
+including mid-round, and each takes over a bot on their side where it stands. A
+player who leaves, disconnects for 30 seconds or idles for 90 hands the seat
+back to its bot, and the others play on. Because joiners replace bots,
+more players add outgoing snapshot streams but no extra soldiers to simulate.
+
+Until then co-op ran in private test rooms.
+[PR 279](https://github.com/cmorterud/sector-control/pull/279) lets anyone raise
+a squad: a room named `sq-` plus 12 characters from a 32-letter alphabet, 60
+bits, shared by invite link. There is no CAPTCHA. Each address gets 60 squad
+connections (joins, automatic rejoins and setup lookups) per 10 minutes, counted
+in each Worker instance, and an Actions variable, `COOP_SQUADS=off`, closes
+squads on the next deploy. A Turnstile check on room creation is listed as a
+later step, not built.
+
+The free plan is the real ceiling. Each player's 30 inputs a second count as one
+Durable Object request per 20 messages, so an 8-minute four-player round is
+about 2,900 requests, and the free 100,000 a day covers about 30 such rounds.
+Past that, Cloudflare refuses co-op connections until the daily reset and
+charges nothing. Workers Paid, at $5 a month, lifts the limit.
+
+A join board is in review in
+[PR 281](https://github.com/cmorterud/sector-control/pull/281). Open rooms
+report to a second Durable Object, `SquadLobby`, on each change and once a
+minute. Testing found that a room hibernating in its lobby forgot its own name
+and never delisted itself; it now reads the name back from its socket
+attachments. Each row's ping is timed against the room's own `/setup` lookup,
+so it measures the distance to wherever Cloudflare placed that room.
+
+# One domain, one deploy
+
+[PR 273](https://github.com/cmorterud/sector-control/pull/273) moved the game
+off GitHub Pages to bellummagnum.com with a single `wrangler deploy --assets`: the Worker serves
+the built site, and any request that matches no file falls through to the
+Worker code. The site and the co-op server can no longer be different versions.
+Hashed assets get a year of browser cache, and `--old-asset-ttl 86400` keeps the
+previous build's files for a day so open tabs survive a deploy.
+
+The live tests after each production deploy caught three things that only
+happen on the real edge and a shared origin:
+
+- The "refuses strangers" probe sent `Upgrade: websocket` without
+  `Connection: Upgrade`. Cloudflare's edge dropped the upgrade and the Worker
+  answered 426 instead of 403. The probe now asks a `/setup` path with a foreign
+  `Origin`, which runs the same check without a handshake
+  ([PR 275](https://github.com/cmorterud/sector-control/pull/275)).
+- Cloudflare injected its Web Analytics beacon, and the render check, which
+  compared script paths only, took it for a stale file of the site. It now
+  ignores scripts from other origins.
+- Same-origin `GET` requests carry no `Origin` header, so the game's own setup
+  lookup got a 403. The Worker now treats `Sec-Fetch-Site: same-origin`, which
+  page scripts can't set, as its own origin, and still refuses cross-site
+  requests without `Origin`
+  ([PR 277](https://github.com/cmorterud/sector-control/pull/277)).
+
+# What we'd do differently
+
+- **Profile the live game first.** The rejoin loop existed from the day rejoins
+  started carrying the whole history, but 20-second test rounds never built
+  enough history to show it. One live profile did.
+- **Budget the rejoin packet, not only the snapshot.** Tests held snapshots
+  under 48 KB. Nothing held the history, which grew with every shell.
+- **Don't let a timer the page can starve decide the network is gone.** A late
+  timer is evidence about the page, not the connection.
+- **A green run that did nothing is a failure.** The `180.0` run should have
+  failed on its input.
+- **Start on one origin.** With two hosts, the Worker could go live before the
+  site, and joins failed with "different game version" until Pages caught up.
+  One `wrangler deploy` removed that.
+
+Play it at [bellummagnum.com](https://bellummagnum.com). Raise a squad from the
+landing page and send the link to up to three friends.
