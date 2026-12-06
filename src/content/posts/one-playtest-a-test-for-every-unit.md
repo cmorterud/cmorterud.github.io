@@ -8,7 +8,7 @@ legacyUrls:
 ---
 # Introduction
 
-I have been working on [sim-engine](https://codymorterud.com/sim-engine/), a
+I have been working on [sim-engine](https://calculusbelli.com/) (now Calculus Belli), a
 real-time strategy game that runs in the browser. It has 117 units and
 structures across land, sea, and air. Each one is defined by a row of data: its
 weapons, range, damage, rate of fire, speed, cost, and so on.

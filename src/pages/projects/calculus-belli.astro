@@ -1,0 +1,121 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { SITE, getListedPosts, personSchema, absolute, ogImagePath } from '../../lib/site';
+
+const posts = (await getListedPosts()).filter((p) => p.data.series === 'sim-engine');
+const url = absolute('/projects/calculus-belli/');
+const description =
+  'Case study: Calculus Belli, a deterministic real-time strategy game with 117 units, specified and playtested by Cody Morterud and built by AI coding agents, with tests that check every unit against its own data.';
+const jsonLd = [
+  {
+    '@type': 'SoftwareApplication',
+    '@id': `${url}#app`,
+    name: 'Calculus Belli',
+    description: 'A deterministic real-time strategy game engine that runs in the browser, with 117 units and structures across land, sea and air.',
+    url: SITE.calculusBelli,
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Web browser',
+    image: absolute(ogImagePath('projects/calculus-belli')),
+    author: { '@id': personSchema['@id'] },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  personSchema,
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: absolute('/projects/') },
+      { '@type': 'ListItem', position: 3, name: 'Calculus Belli', item: url },
+    ],
+  },
+];
+---
+<Base title="Calculus Belli: a real-time strategy game built with AI agents" description={description} og="projects/calculus-belli" jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
+      <h1>Calculus Belli</h1>
+      <p class="lede">Real-time strategy game in the browser. I write the spec and playtest it; AI coding agents write the code.</p>
+      <div class="actions">
+        <a class="button primary" href={SITE.calculusBelli}>Play at calculusbelli.com ↗</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div>
+        <section>
+          <h2 class="h">Bugs found by data-driven tests, not by playing</h2>
+          <ul class="bugs">
+            <li>A moving frigate landed 40% of its expected damage: new move orders stalled units for a tick.</li>
+            <li>Everything cost up to 1.4% too much: a medium tank cost 40.33 instead of 40.</li>
+            <li>A side with only an army left skipped shield upkeep, freezing its mobile shields.</li>
+            <li>A heavy transport loading 28 tanks took on 18.</li>
+          </ul>
+        </section>
+        <section class="section" id="writing">
+          <h2 class="h">Writing</h2>
+          <PostList posts={posts} />
+        </section>
+      </div>
+
+      <aside class="facts panel" aria-label="Project facts">
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Units</th><td>117, across land, sea and air</td></tr>
+            <tr><th scope="row">Simulation</th><td>Deterministic</td></tr>
+            <tr><th scope="row">Language</th><td>Rust</td></tr>
+            <tr><th scope="row">DPS tests</th><td>91 cases, every weapon</td></tr>
+            <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
+            <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
+            <tr><th scope="row">Earlier name</th><td>sim-engine</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .h {
+    font-size: 1.1rem;
+    margin: 0 0 0.75rem;
+  }
+  .bugs {
+    margin: 0;
+    padding-left: 1.2rem;
+    max-width: var(--measure);
+  }
+  .bugs li + li {
+    margin-top: 0.4rem;
+  }
+  .facts {
+    position: sticky;
+    top: 2rem;
+    overflow: hidden;
+  }
+  .facts .spec th {
+    width: 7.5rem;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

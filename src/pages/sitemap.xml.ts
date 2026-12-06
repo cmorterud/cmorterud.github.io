@@ -5,7 +5,7 @@ import { getPosts, postPath, absolute, isoDay } from '../lib/site';
  * Hand-rolled so it stays at /sitemap.xml (the URL robots.txt and Search Console use).
  * Redirect pages for old URLs are deliberately left out.
  */
-const PAGES = ['/', '/writing/', '/projects/', '/projects/sim-engine/', '/now/', '/about/', '/archive/', '/books/'];
+const PAGES = ['/', '/writing/', '/projects/', '/projects/calculus-belli/', '/now/', '/about/', '/archive/', '/books/'];
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
