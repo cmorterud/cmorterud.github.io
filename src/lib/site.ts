@@ -19,6 +19,10 @@ export const SERIES = {
     summary:
       'A deterministic real-time strategy engine, specified, playtested and verified by me, with AI coding agents writing the code.',
   },
+  'bellum-magnum': {
+    title: 'Building Bellum Magnum',
+    summary: 'Co-op networking for a 64-a-side WW1 shooter in the browser, on Cloudflare Durable Objects.',
+  },
   systems: {
     title: 'Systems from first principles',
     summary:
