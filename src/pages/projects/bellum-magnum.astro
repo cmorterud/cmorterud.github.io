@@ -1,10 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
 import Gallery from '../../components/Gallery.astro';
-import { SITE, personSchema, gameSchema, breadcrumbs } from '../../lib/site';
+import { SITE, getListedPosts, personSchema, gameSchema, breadcrumbs } from '../../lib/site';
 
 const page = '/projects/bellum-magnum/';
 const media = '/assets/projects/bellum-magnum';
+const posts = (await getListedPosts()).filter((p) => p.data.series === 'bellum-magnum').reverse();
 const description =
   'Bellum Magnum: a free First World War trench shooter in the browser by Cody Morterud. Bot battles of up to 64 soldiers a side across ten maps, including Ypres, Verdun and Gallipoli, with artillery, gas and tanks.';
 const shots = [
@@ -55,12 +57,9 @@ const jsonLd = [
             <li>Spring Offensive, Village front, Lighthouse point, Fort Vaux, a Zeppelin above the clouds, and a training camp</li>
           </ul>
         </section>
-        <section class="more">
+        <section class="more" id="writing">
           <h2 class="h">Writing</h2>
-          <ul class="list">
-            <li><a href="/writing/bellum-magnum-co-op-durable-objects/">How we got a 64-a-side WW1 browser shooter's co-op running on Cloudflare Durable Objects</a></li>
-            <li><a href="/writing/bellum-magnum-co-op-lag/">Two weeks of cutting lag and jitter from Bellum Magnum's co-op</a></li>
-          </ul>
+          <PostList posts={posts} />
         </section>
       </div>
 

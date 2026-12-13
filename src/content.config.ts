@@ -10,7 +10,7 @@ const posts = defineCollection({
     updated: z.coerce.date().optional(),
     description: z.string().optional(),
     /** Key of a series in src/lib/site.ts */
-    series: z.enum(['sim-engine', 'systems']).optional(),
+    series: z.enum(['sim-engine', 'bellum-magnum', 'systems']).optional(),
     /** Not built at all (an unfinished draft). */
     draft: z.boolean().default(false),
     /** Built and indexed, but left out of listings, the feed and the home page. */
