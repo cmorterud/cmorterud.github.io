@@ -73,7 +73,7 @@ const ld = jsonLd.length ? { '@context': 'https://schema.org', '@graph': jsonLd 
       try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
     </script>
     {import.meta.env.PROD && (
-      <script is:inline data-goatcounter={SITE.goatcounter} async src="//gc.zgo.at/count.js"></script>
+      <script is:inline data-goatcounter={SITE.goatcounter} async src="https://gc.zgo.at/count.js"></script>
     )}
   </head>
   <body>
