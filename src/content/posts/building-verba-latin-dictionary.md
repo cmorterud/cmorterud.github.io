@@ -12,6 +12,8 @@ form of a word. Look up [*erit*](https://verbalatin.org/word/erit/) and it tells
 It also lets you read the [Latin Vulgate](https://verbalatin.org/bible/ps/22/), Augustine's *Confessions* and Aquinas's
 *Summa* one word at a time: tap any word and you get its meaning and its form.
 
+![A Verba word popup for "veritatem": noun, feminine, 3rd declension, accusative singular, from veritas, with its dictionary meaning](/assets/images/verba/verba-word-popup.png "Tapping a word in Verba shows its meaning, its form, and a link to the printed page it came from")
+
 The part I found most interesting to build was not the dictionary. It was where
 the texts come from.
 
@@ -41,6 +43,8 @@ pipeline:
 3. **Cross-check a second copy.** I OCR'd a second scan of the same edition and
    compared the two word by word. About 94% of words agreed on the raw output;
    the places where they disagree become the review list.
+![Two scans of the same page of Augustine's Confessions side by side, one printed in 1837 and one in 1886, with the same line breaks](/assets/images/verba/verba-two-scans-compared.jpg "The same page of the Confessions in two printings. Comparing them line by line shows where OCR went wrong.")
+
 4. **Review the disagreements against the page image.** Each disputed word is
    cropped from the scan and read. Every correction is logged word by word with
    who or what made it, so the final text can be audited.
@@ -58,6 +62,11 @@ common word, about 11,600 pages in all, each with its own title, description and
 structured data. The same code that draws the text in the browser draws it at
 build time, so a search engine sees the finished page and people get the app as
 soon as the script loads.
+
+Each sentence can also be broken down step by step, with its clauses, subject,
+verb and object marked:
+
+![Verba's sentence breakdown of a sentence from Aquinas, showing the main clause and a relative clause with colored subject, verb and object](/assets/images/verba/verba-sentence-breakdown.png "Step 2 of a Verba sentence breakdown: the main clause and a relative clause")
 
 Scan images are served from Cloudflare R2, so that tapping a word can show you
 the crop of the printed page it came from.
