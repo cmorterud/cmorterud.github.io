@@ -8,7 +8,7 @@ const page = '/projects/bellum-magnum/';
 const media = '/assets/projects/bellum-magnum';
 const posts = (await getListedPosts()).filter((p) => p.data.series === 'bellum-magnum').reverse();
 const description =
-  'Bellum Magnum: a free First World War trench shooter in the browser by Cody Morterud. Bot battles of up to 64 soldiers a side across ten maps, including Ypres, Verdun and Gallipoli, with artillery, gas and tanks.';
+  'A free WW1 trench shooter in the browser by Cody Morterud. Up to 64 soldiers a side on ten maps, from Ypres to Gallipoli, with artillery, gas and tanks.';
 const shots = [
   { src: `${media}/zero-hour.jpg`, alt: 'A creeping barrage lands on the German line at zero hour', width: 960, height: 480 },
   { src: `${media}/spring-offensive.jpg`, alt: 'A British squad forms up in the morning fog on Spring Offensive', width: 960, height: 540 },
