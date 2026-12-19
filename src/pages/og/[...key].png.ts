@@ -25,7 +25,7 @@ export async function getStaticPaths() {
 export const GET: APIRoute = async ({ params, props }) => {
   const png =
     params.key === 'default'
-      ? await renderProfileCard({ name: SITE.name, role: 'Software developer', domain: 'codymorterud.com', photo: 'assets/images/cody-morterud.jpeg' })
+      ? await renderProfileCard({ name: SITE.name, subtitle: 'Software developer · codymorterud.com' })
       : await renderCard(props as Card);
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 };
