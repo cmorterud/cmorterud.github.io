@@ -9,6 +9,7 @@ const font = (pkg: string, file: string) =>
 const fonts = [
   { name: 'Plex', data: font('ibm-plex-sans', 'ibm-plex-sans-latin-400-normal.woff'), weight: 400 as const, style: 'normal' as const },
   { name: 'Plex', data: font('ibm-plex-sans', 'ibm-plex-sans-latin-600-normal.woff'), weight: 600 as const, style: 'normal' as const },
+  { name: 'Mono', data: font('jetbrains-mono', 'jetbrains-mono-latin-400-normal.woff'), weight: 400 as const, style: 'normal' as const },
 ];
 
 const C = { bg: '#ffffff', fg: '#111214', muted: '#6b6e75', line: '#e8e8e5', accent: '#1f4f8a' };
@@ -57,6 +58,45 @@ async function renderImageCard({ kicker, title, meta, image }: Card & { image: s
   );
   const svg = await satori(tree as never, { width: 1200, height: 630, fonts });
   return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
+}
+
+const svgImg = (svg: string, width: number, height: number) => ({
+  type: 'img',
+  props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, width, height, style: { position: 'absolute', top: 0, left: 0 } },
+});
+
+// Fixed bit patterns so the card is the same on every build.
+const TRACES: [string, number[]][] = [
+  ['clk', Array.from({ length: 40 }, (_, i) => i % 2)],
+  ['tick', Array.from({ length: 40 }, (_, i) => (i % 4 === 3 ? 1 : 0))],
+  ['net', [0,0,1,1,1,0,0,0,1,0,1,1,0,0,0,0,1,1,1,1,0,1,0,0,0,1,1,0,0,0,1,0,0,1,1,1,0,0,1,0]],
+  ['sim', [0,1,1,0,0,1,1,1,0,0,1,0,1,1,0,0,0,1,0,1,1,0,0,1,1,1,0,1,0,0,1,1,0,0,1,0,1,1,0,1]],
+];
+const TRACE_RED = '#c0392b';
+
+/** The site-wide card: name and role over logic-analyzer style traces. */
+export async function renderProfileCard({ name, subtitle }: { name: string; subtitle: string }) {
+  const x0 = 150, step = 25, top = 360, gap = 56, amp = 26, cursor = 18;
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">';
+  TRACES.forEach(([, bits], r) => {
+    const y = top + r * gap;
+    let d = `M${x0} ${y + (bits[0] ? 0 : amp)}`;
+    bits.forEach((b, i) => (d += ` V${y + (b ? 0 : amp)} H${x0 + (i + 1) * step}`));
+    svg += `<path d="${d}" fill="none" stroke="${r === 0 ? C.muted : C.accent}" stroke-width="3"/>`;
+  });
+  const cx = x0 + cursor * step;
+  svg += `<line x1="${cx}" y1="${top - 24}" x2="${cx}" y2="${top + 3 * gap + amp + 12}" stroke="${TRACE_RED}" stroke-width="2" stroke-dasharray="6 6"/></svg>`;
+  const abs = (style: Record<string, unknown>, children: unknown) => h('div', { display: 'flex', position: 'absolute', ...style }, children);
+  const tree = h('div', { width: 1200, height: 630, display: 'flex', backgroundColor: C.bg, color: C.fg, fontFamily: 'Plex' }, [
+    abs({ top: 0, left: 0, width: 1200, height: 8, backgroundColor: C.accent }, undefined),
+    abs({ top: 80, left: 72, fontSize: 96, fontWeight: 600, letterSpacing: -2 }, name),
+    abs({ top: 212, left: 76, fontSize: 32, color: C.muted }, subtitle),
+    svgImg(svg, 1200, 630),
+    ...TRACES.map(([label], r) => abs({ left: 72, top: top + r * gap + 2, fontFamily: 'Mono', fontSize: 20, color: C.muted }, label)),
+    abs({ left: cx + 10, top: top - 30, fontFamily: 'Mono', fontSize: 16, color: TRACE_RED }, `t=${cursor}`),
+  ]);
+  const out = await satori(tree as never, { width: 1200, height: 630, fonts });
+  return new Resvg(out, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
 }
 
 /** Render a 1200x630 social card in the site's style. */
