@@ -59,6 +59,30 @@ async function renderImageCard({ kicker, title, meta, image }: Card & { image: s
   return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
 }
 
+/** The site-wide card: photo on the left, name and role on the right. */
+export async function renderProfileCard({ name, role, domain, photo }: { name: string; role: string; domain: string; photo: string }) {
+  const side = 630;
+  const tree = h(
+    'div',
+    { width: 1200, height: 630, display: 'flex', backgroundColor: C.bg, color: C.fg, fontFamily: 'Plex' },
+    [
+      { type: 'img', props: { src: dataUri(photo), width: side, height: side, style: { width: side, height: side, objectFit: 'cover' } } },
+      h(
+        'div',
+        { width: 1200 - side - 144, height: 630, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 72px' },
+        [
+          h('div', { display: 'flex', width: 56, height: 6, backgroundColor: C.accent, marginBottom: 36 }),
+          h('div', { display: 'flex', fontSize: 72, fontWeight: 600, lineHeight: 1.05, letterSpacing: -1.5, color: C.fg }, name),
+          h('div', { display: 'flex', fontSize: 34, color: C.muted, marginTop: 20 }, role),
+          h('div', { display: 'flex', fontSize: 26, fontWeight: 600, color: C.accent, marginTop: 64 }, domain),
+        ],
+      ),
+    ],
+  );
+  const svg = await satori(tree as never, { width: 1200, height: 630, fonts });
+  return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
+}
+
 /** Render a 1200x630 social card in the site's style. */
 export async function renderCard({ kicker, title, meta, image }: Card) {
   if (image) return renderImageCard({ kicker, title, meta, image });
