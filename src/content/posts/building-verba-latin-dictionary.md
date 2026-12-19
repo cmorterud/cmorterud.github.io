@@ -1,21 +1,21 @@
 ---
-title: "Building Verba: A Latin Dictionary That Reads the Printed Books"
+title: "Building a Latin Dictionary from OCR of Printed Books"
 date: 2026-12-20T09:00:00-05:00
-description: "How I built Verba, a Latin dictionary and word-by-word reader, from OCR of public domain scans: choosing editions, fine-tuning Tesseract, cross-checking two copies, and generating about 11,600 static pages."
+description: "How I built Verba, a free Latin dictionary and Vulgate reader, from OCR of public domain scans: fine-tuning Tesseract, cross-checking two copies, and static pages."
 draft: true
 ---
 # Introduction
 
-[Verba](https://verbalatin.org/) is a Latin dictionary that understands every
-form of a word. Type *erit* and it tells you this is the future tense of *sum*,
+[Verba](https://verbalatin.org/) is a free Latin dictionary that understands every
+form of a word. Look up [*erit*](https://verbalatin.org/word/erit/) and it tells you this is the future tense of *sum*,
 "he/she/it will be", and explains in plain English what each part of that means.
-It also lets you read the Latin Vulgate, Augustine's *Confessions* and Aquinas's
+It also lets you read the [Latin Vulgate](https://verbalatin.org/bible/ps/22/), Augustine's *Confessions* and Aquinas's
 *Summa* one word at a time: tap any word and you get its meaning and its form.
 
 The part I found most interesting to build was not the dictionary. It was where
 the texts come from.
 
-# Why not just copy a text from the web?
+# Why OCR Latin texts instead of copying a transcription?
 
 The easy route is to download an existing transcription. I started there, but
 every transcription I found had a licence or a provenance problem. One was
@@ -26,7 +26,7 @@ So I set a rule: every text must come from a scan of a public domain printed
 edition, and the site must say which scan. If an OCR reading and an existing
 transcription disagree, the scan wins.
 
-# The pipeline
+# The OCR pipeline: Tesseract on Hetzenauer's Vulgate
 
 For the Vulgate I chose Hetzenauer's 1914 edition (Pustet, Ratisbon and Rome),
 which has clean modern type. The scan comes from the Internet Archive. The
@@ -50,7 +50,7 @@ pipeline:
 Aquinas follows the same pattern, using the Leonine edition where it is public
 domain.
 
-# Building the website
+# Building the Latin dictionary website with static pages
 
 The site is static and hosted on GitHub Pages. A build script generates a plain
 HTML page for every Bible chapter, Confessions book, Summa question and
@@ -62,7 +62,7 @@ soon as the script loads.
 Scan images are served from Cloudflare R2, so that tapping a word can show you
 the crop of the printed page it came from.
 
-# What I learned
+# What I learned about OCR and Latin texts
 
 * A second independent scan is worth more than a better model. Two copies that
   disagree point straight at the errors.
