@@ -29,7 +29,7 @@ identifying the bias of an unfair coin.
 
 <script src="https://gist.github.com/cmorterud/084e3298581fc1e91128916bd5a9af03.js"></script>
 
-![image](/assets/images/20_choose_15_likelihood_graph.png "A graph showing the likelihood of 20 choose 15 with respect to a binomial model")
+![Likelihood of 15 successes in 20 trials as a function of the binomial parameter](/assets/images/20_choose_15_likelihood_graph.png "A graph showing the likelihood of 20 choose 15 with respect to a binomial model")
 
 The graph shows the likelihood of $$f(p)={20\choose15}(p)^{15}(1-p)^5$$ for $$[0.0, 1.0]$$
 maximizing at 0.75. Thus, 0.75 maximizes the likelihood of the observations.

@@ -6,6 +6,8 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '../styles/global.css';
 import { SITE, absolute, ogImagePath } from '../lib/site';
+// The body font; preloaded so text renders in it on first paint.
+import bodyFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -25,7 +27,9 @@ const { title, description, og = 'default', type = 'website', publishedTime, jso
 // Old Jekyll URLs end in .html; Astro reports them with a trailing slash.
 const path = Astro.url.pathname.replace(/\.html\/$/, '.html');
 const canonical = absolute(path);
-const fullTitle = bareTitle ? title : `${title} | ${SITE.name}`;
+// Search results cut titles at about 60 characters; long titles go without the suffix.
+const suffixed = `${title} | ${SITE.name}`;
+const fullTitle = bareTitle || suffixed.length > 60 ? title : suffixed;
 const image = absolute(ogImagePath(og));
 const nav = [
   { href: '/writing/', label: 'Writing' },
@@ -41,6 +45,7 @@ const ld = jsonLd.length ? { '@context': 'https://schema.org', '@graph': jsonLd 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="author" content={SITE.name} />

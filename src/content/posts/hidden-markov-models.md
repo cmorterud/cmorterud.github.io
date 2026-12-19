@@ -10,7 +10,7 @@ math: true
 ## Introduction
 A Hidden Markov Model, or HMM is a special case of a Bayesian Network.
 
-![image](/assets/images/HMM-three.png "An image of a basic Hidden Markov Model, 3 hidden states, 3 observations")
+![A basic Hidden Markov Model with 3 hidden states and 3 observations](/assets/images/HMM-three.png "An image of a basic Hidden Markov Model, 3 hidden states, 3 observations")
 
 In the Bayesian Network representation above of a first-order HMM, there are three hidden states, and three observations.
 $$A$$, $$B$$, and $$C$$ form the hidden events, and $$a$$, $$b$$, and $$c$$ form the observations.
@@ -38,7 +38,7 @@ the patient is sick or healthy, based upon the reported symptoms.
 This someone goes to the doctor three separate occasions,
 and this is modeled by the below 1st order HMM.
 
-![image](/assets/images/HMM-doctor.png "An image of a Hidden Markov Model, modeling a patient with a Doctor")
+![A Hidden Markov Model of a patient seen by a doctor](/assets/images/HMM-doctor.png "An image of a Hidden Markov Model, modeling a patient with a Doctor")
 
 The above 1st order HMM could be a model for a patient
 seeing a doctor on three separate occasions. On the first

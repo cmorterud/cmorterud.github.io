@@ -5,7 +5,7 @@ export const SITE = {
   name: 'Cody Morterud',
   title: 'Cody Morterud',
   description:
-    'Cody Morterud, software engineer. Writing on deterministic simulation, distributed systems, parallel computing and testing, and two browser games: Calculus Belli, a real-time strategy game built with AI coding agents, and Bellum Magnum, a WW1 trench shooter.',
+    'Cody Morterud, software engineer. Writing on distributed systems, parallel computing and testing, and two browser games: Calculus Belli and Bellum Magnum.',
   github: 'https://github.com/cmorterud',
   linkedin: 'https://www.linkedin.com/in/codymorterud/',
   goatcounter: 'https://cmorterud-website.goatcounter.com/count',
