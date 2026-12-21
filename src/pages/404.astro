@@ -45,4 +45,10 @@ try { carry = location.hash ? '' : carryHash(localStorage); } catch (e) { carry 
 location.replace(target + carry);
 }
   </script>
+  {/* Calculus Belli's old address, /sim-engine/ (same idea, nothing to carry over). */}
+  <script is:inline>
+if (location.pathname === "/sim-engine" || location.pathname.startsWith("/sim-engine/")) {
+  location.replace("https://calculusbelli.com/" + location.pathname.slice("/sim-engine".length).replace(/^\/+/, "") + location.search + location.hash);
+}
+  </script>
 </Base>

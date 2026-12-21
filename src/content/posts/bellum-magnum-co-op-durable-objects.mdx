@@ -22,12 +22,12 @@ a second. It works out how many ticks it owes from the wall clock and runs up
 to four in one timer callback to catch up. A player whose socket backs up past
 512 KB is dropped rather than left to fall further behind.
 
-The first deploy ([PR 164](https://github.com/cmorterud/sector-control/pull/164))
+The first deploy ([PR 164](https://github.com/cmorterud/bellum-magnum/pull/164))
 ran `wrangler deploy` from GitHub Actions after CI passed on main, from the
 same commit Pages published. It served one map, Fort Vaux, for two players, on
 the free Workers plan, which includes SQLite-backed Durable Objects.
 
-[PR 228](https://github.com/cmorterud/sector-control/pull/228) opened co-op to
+[PR 228](https://github.com/cmorterud/bellum-magnum/pull/228) opened co-op to
 every battlefield except the Training Grounds. Two problems came with it.
 
 **Destruction.** Craters, cut wire and collapsing buildings change the map
@@ -58,7 +58,7 @@ trip to arrive, and the snapshot on screen took the other half plus the playout
 delay. Rounds were judged against where the bots stood on the server, so a shot
 at a running bot landed behind him.
 
-[PR 241](https://github.com/cmorterud/sector-control/pull/241) adds server
+[PR 241](https://github.com/cmorterud/bellum-magnum/pull/241) adds server
 rewind. Every input carries `view`, the server tick the screen was drawing. The
 room keeps a ring buffer of soldier hit poses for the last 14 ticks, and judges
 that player's rounds against soldiers as they stood that many ticks ago, along
@@ -81,7 +81,7 @@ misses without it.
 # Measuring the live game
 
 Local tests ran over a simulated link. To get real numbers,
-[PR 244](https://github.com/cmorterud/sector-control/pull/244)
+[PR 244](https://github.com/cmorterud/bellum-magnum/pull/244)
 added a recorder to the game. Add `&netprofile` to an invite link, or press F9,
 and the client records frame times plus, for every snapshot, its arrival, size,
 parse time, gap, queue depth, jitter and input round trip. While a player is
@@ -97,7 +97,7 @@ match, which would use the free plan's 200,000 log events a day within an hour.
 The room logs one JSON line a minute instead, and `GET /coop/<room>/stats`
 returns the live numbers, keyed by the private room code.
 
-[PR 256](https://github.com/cmorterud/sector-control/pull/256) made it routine.
+[PR 256](https://github.com/cmorterud/bellum-magnum/pull/256) made it routine.
 A weekly GitHub Actions workflow, also runnable by hand, starts two headless
 Chromium players against the live site and the live Worker in a separate
 `-profile` room, plays a few minutes, and attaches both profiles, the room's
@@ -106,7 +106,7 @@ frame a second, so the window is 320×200 to keep the main thread idle. At
 960×640 every snapshot queued behind a 350 ms frame.
 
 The first manual run, at 180 seconds, went green and saved no profile
-([PR 260](https://github.com/cmorterud/sector-control/pull/260)). The `seconds`
+([PR 260](https://github.com/cmorterud/bellum-magnum/pull/260)). The `seconds`
 input arrived as `180.0`. Bash's `$(( ))` rejected it, `COOP_PROFILE_SECONDS`
 stayed unset, and the script quietly fell back to the plain join test. The fix
 strips the fraction, clamps to 30 to 270 seconds and fails loudly on anything
@@ -136,7 +136,7 @@ dug, like this:
 ```
 
 That was 93% of the history's bytes.
-[PR 267](https://github.com/cmorterud/sector-control/pull/267) sends the cells
+[PR 267](https://github.com/cmorterud/bellum-magnum/pull/267) sends the cells
 as runs along z with depths in whole micrometres, `[x, z, count, depth, depth,
 …]`, and the client turns them back into the same keys, within 1 µm. Measured
 locally on Spring Offensive after 200 seconds:
@@ -152,7 +152,7 @@ the page itself was blocked, by a long frame or a big rejoin, not that the
 network went quiet. In that case the watchdog now looks again 250 ms later
 before it gives up on the connection.
 
-[PR 268](https://github.com/cmorterud/sector-control/pull/268) went after the
+[PR 268](https://github.com/cmorterud/bellum-magnum/pull/268) went after the
 steady-state snapshot from the same profile. A soldier's side, kit, weapon,
 score, gas mask and wound marks rarely change, but they went to every player 15
 times a second for all 66 soldiers. The room now sends that card only when it
@@ -171,7 +171,7 @@ WebSocket compression is on, so less than that goes over the wire.
 
 # Opening it up
 
-[PR 269](https://github.com/cmorterud/sector-control/pull/269) raised rooms to
+[PR 269](https://github.com/cmorterud/bellum-magnum/pull/269) raised rooms to
 four players. A round starts with two; a third and fourth can join at any time,
 including mid-round, and each takes over a bot on their side where it stands. A
 player who leaves, disconnects for 30 seconds or idles for 90 hands the seat
@@ -179,7 +179,7 @@ back to its bot, and the others play on. Because joiners replace bots,
 more players add outgoing snapshot streams but no extra soldiers to simulate.
 
 Until then co-op ran in private test rooms.
-[PR 279](https://github.com/cmorterud/sector-control/pull/279) lets anyone raise
+[PR 279](https://github.com/cmorterud/bellum-magnum/pull/279) lets anyone raise
 a squad: a room named `sq-` plus 12 characters from a 32-letter alphabet, 60
 bits, shared by invite link. There is no CAPTCHA. Each address gets 60 squad
 connections (joins, automatic rejoins and setup lookups) per 10 minutes, counted
@@ -194,7 +194,7 @@ Past that, Cloudflare refuses co-op connections until the daily reset and
 charges nothing. Workers Paid, at $5 a month, lifts the limit.
 
 A join board is in review in
-[PR 281](https://github.com/cmorterud/sector-control/pull/281). Open rooms
+[PR 281](https://github.com/cmorterud/bellum-magnum/pull/281). Open rooms
 report to a second Durable Object, `SquadLobby`, on each change and once a
 minute. Testing found that a room hibernating in its lobby forgot its own name
 and never delisted itself; it now reads the name back from its socket
@@ -203,7 +203,7 @@ so it measures the distance to wherever Cloudflare placed that room.
 
 # One domain, one deploy
 
-[PR 273](https://github.com/cmorterud/sector-control/pull/273) moved the game
+[PR 273](https://github.com/cmorterud/bellum-magnum/pull/273) moved the game
 off GitHub Pages to bellummagnum.com with a single `wrangler deploy --assets`: the Worker serves
 the built site, and any request that matches no file falls through to the
 Worker code. The site and the co-op server can no longer be different versions.
@@ -217,7 +217,7 @@ happen on the real edge and a shared origin:
   `Connection: Upgrade`. Cloudflare's edge dropped the upgrade and the Worker
   answered 426 instead of 403. The probe now asks a `/setup` path with a foreign
   `Origin`, which runs the same check without a handshake
-  ([PR 275](https://github.com/cmorterud/sector-control/pull/275)).
+  ([PR 275](https://github.com/cmorterud/bellum-magnum/pull/275)).
 - Cloudflare injected its Web Analytics beacon, and the render check, which
   compared script paths only, took it for a stale file of the site. It now
   ignores scripts from other origins.
@@ -225,7 +225,7 @@ happen on the real edge and a shared origin:
   lookup got a 403. The Worker now treats `Sec-Fetch-Site: same-origin`, which
   page scripts can't set, as its own origin, and still refuses cross-site
   requests without `Origin`
-  ([PR 277](https://github.com/cmorterud/sector-control/pull/277)).
+  ([PR 277](https://github.com/cmorterud/bellum-magnum/pull/277)).
 
 # What we'd do differently
 
