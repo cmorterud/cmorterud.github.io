@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="bellum-magnum-forward" content="https://bellummagnum.com/">
+<meta name="bellum-magnum-carry" content="1">
+<link rel="canonical" href="https://bellummagnum.com/">
+<title>Bellum Magnum has moved</title>
+<script>
+function forwardURL(location, site) {
+  const prefix = "/sector-control";
+  const path = location.pathname === prefix || location.pathname.startsWith(prefix + "/") ? location.pathname.slice(prefix.length) : "/";
+  return new URL(path.replace(/^\/+/, ""), site).href + location.search + location.hash;
+}
+function carryHash(storage) {
+  const carried = {};
+  let size = 0;
+  try {
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (!key || !key.startsWith("sector-control-")) continue;
+      const value = storage.getItem(key);
+      if (typeof value !== "string" || (size += key.length + value.length) > 48000) continue;
+      carried[key] = value;
+    }
+  } catch (e) {
+    return "";
+  }
+  if (!Object.keys(carried).length) return "";
+  const bytes = new TextEncoder().encode(JSON.stringify(carried));
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return "#carry=" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+var target = forwardURL(location, "https://bellummagnum.com/");
+var carry = '';
+try { carry = location.hash ? '' : carryHash(localStorage); } catch (e) { carry = ''; }
+location.replace(target + carry);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://bellummagnum.com/"></noscript>
+</head>
+<body style="background:#2a221b;color:#ece4d0;font:18px Georgia,serif;text-align:center;padding-top:20vh">
+<p>Bellum Magnum has moved to <a style="color:#d9a441" href="https://bellummagnum.com/">bellummagnum.com</a>.</p>
+</body>
+</html>
