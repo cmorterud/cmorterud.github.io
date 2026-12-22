@@ -40,9 +40,9 @@ const layers = [
   ],
   [
     { title: 'Bot AI', path: 'src/ai/', note: 'Commander, flanking sections, hearing and sight, morale', core: true },
-    { title: 'Netcode', path: 'src/net/', note: 'Jitter buffer, hit rewind up to 400 ms, delta snapshots', core: true },
+    { title: 'Netcode', path: 'src/net/', note: 'Jitter buffer, hit rewind up to 500 ms, delta snapshots', core: true },
   ],
-  [{ title: 'Engine', path: 'src/engine/', note: 'Colliders, route graphs, 30 Hz tick, PlayCanvas batching and shadows', core: true }],
+  [{ title: 'Engine', path: 'src/engine/', note: 'Colliders, route graphs, 30 Hz clock with half steps for 60 Hz, PlayCanvas batching and shadows', core: true }],
 ];
 const results = [
   { what: 'Server tick p95, 32 a side', fix: 'New craters no longer restart the bots\' route rebuild', before: '22 ms', after: '11 ms', pr: 301 },
@@ -51,8 +51,8 @@ const results = [
   { what: 'Corrections over 5 cm in a 10 s sprint', fix: 'Page and server walk with the same function', before: '53', after: '0', pr: 297 },
 ];
 const pipeline = [
-  { title: 'Build and test', note: 'TypeScript, dependency rules, and 2,100+ tests in four shards' },
-  { title: 'Play the build', note: 'In Chrome, Firefox, Edge and Safari. Added after a battle that froze at the countdown in Safari reached production on December 19' },
+  { title: 'Build and test', note: 'TypeScript, dependency rules, and 2,500+ tests in four shards' },
+  { title: 'Play the build', note: 'In Chrome, Firefox and Safari. Added after a battle that froze at the countdown in Safari reached production on December 19' },
   { title: 'Co-op round', note: 'Two browsers play Fort Vaux together on a local server' },
   { title: 'Render every map', note: 'In headless Chrome. A WebGL failure or a missing asset stops the deploy' },
   { title: 'Deploy', note: 'One Cloudflare deploy for the site and the co-op Worker' },
@@ -136,7 +136,7 @@ const pipeline = [
             <li>Gallipoli, August 1915</li>
             <li>Spring Offensive, March 1918</li>
             <li>Nimy, north of Mons, August 1914</li>
-            <li>Lighthouse point, Sawmill Valley, Railhead, Fort Vaux, a Zeppelin above the clouds, and a training camp</li>
+            <li>Sawmill Valley, Railhead, Fort Vaux, a Zeppelin above the clouds, the air over Flanders, and a training camp</li>
           </ul>
         </section>
         <section class="more" id="writing">
@@ -156,7 +156,7 @@ const pipeline = [
             <tr><th scope="row">Built with</th><td>TypeScript, PlayCanvas, Cloudflare Workers and Durable Objects</td></tr>
             <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
             <tr><th scope="row">Code by</th><td>Mostly AI coding agents</td></tr>
-            <tr><th scope="row">Plays on</th><td>Desktop browser, keyboard and mouse</td></tr>
+            <tr><th scope="row">Plays on</th><td>Desktop browser, with keyboard and mouse or a controller</td></tr>
             <tr><th scope="row">Price</th><td>Free, no sign-in</td></tr>
             <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
           </tbody>

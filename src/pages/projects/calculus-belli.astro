@@ -11,7 +11,7 @@ const media = '/assets/projects/calculus-belli';
 const repo = 'https://github.com/cmorterud/calculus-belli';
 const posts = (await getListedPosts()).filter((p) => p.data.series === 'sim-engine');
 const description =
-  'A free real-time strategy game in the browser by Cody Morterud. 96 units and structures, a deterministic Rust engine tested to 5,000 units, written by AI agents.';
+  'A free real-time strategy game in the browser by Cody Morterud. 104 units and structures, a deterministic Rust engine tested to 5,000 units, written by AI agents.';
 const shots = [
   { src: `${media}/battle-at-the-pass.jpg`, alt: 'Red tanks trade fire with a line of blue walkers, each inside its own small shield', caption: '70 medium tanks charge eight Heavy Walkers across the land bridge on Twin Passes.', width: 1280, height: 800 },
   { src: `${media}/coastal-assault.jpg`, alt: 'Two rows of blue hovercraft reach a green island, trailing wakes', caption: '14 assault hovercraft land on an islet on Scattered Isles, on their way to a shore battery.', width: 1280, height: 800 },
@@ -122,12 +122,12 @@ const determinism = [
       <aside class="facts panel" aria-label="Project facts">
         <table class="spec">
           <tbody>
-            <tr><th scope="row">Units</th><td>96 units and structures, land, sea and air</td></tr>
+            <tr><th scope="row">Units</th><td>104 units and structures, land, sea and air</td></tr>
             <tr><th scope="row">Scale</th><td>Tested to 5,000 units and 2,000 shells</td></tr>
             <tr><th scope="row">Simulation</th><td>Deterministic, fixed-point; same result on Linux, Windows, macOS and WebAssembly</td></tr>
-            <tr><th scope="row">Code</th><td>About 104,000 lines, mostly Rust</td></tr>
-            <tr><th scope="row">Tests</th><td>1,434, with 80% line coverage</td></tr>
-            <tr><th scope="row">Maps</th><td>5, plus a generator</td></tr>
+            <tr><th scope="row">Code</th><td>About 115,000 lines, mostly Rust</td></tr>
+            <tr><th scope="row">Tests</th><td>1,500+, with 81% line coverage</td></tr>
+            <tr><th scope="row">Maps</th><td>8, plus a generator</td></tr>
             <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
             <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
             <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
