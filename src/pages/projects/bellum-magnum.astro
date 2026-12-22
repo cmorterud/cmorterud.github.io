@@ -26,7 +26,7 @@ const jsonLd = [
     description: 'A free First World War trench shooter that runs in the browser: battles of up to 64 soldiers a side across Ypres, Verdun and other fronts, solo or in co-op, with artillery, gas, tanks and destructible trenches.',
     url: SITE.bellumMagnum,
     source: repo,
-    playMode: ['SinglePlayer', 'CoOp'],
+    playMode: ['SinglePlayer', 'CoOp', 'MultiPlayer'],
     genre: ['First-person shooter', 'Third-person shooter', 'War'],
     screenshots: [`${media}/barrage.jpg`, ...shots.map((s) => s.src)],
   }),
@@ -64,7 +64,7 @@ const pipeline = [
     <header class="page-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
       <h1>Bellum Magnum</h1>
-      <p class="lede">First World War trench shooter in the browser. Battles against bots, up to 64 soldiers a side, solo or with up to four players.</p>
+      <p class="lede">First World War trench shooter in the browser. Battles against bots, up to 64 soldiers a side, or online with other players.</p>
       <div class="actions">
         <a class="button primary" href={SITE.bellumMagnum}>Play at bellummagnum.com ↗</a>
         <a class="button" href={repo}>Source</a>
@@ -135,7 +135,8 @@ const pipeline = [
             <li>Verdun, June 1916</li>
             <li>Gallipoli, August 1915</li>
             <li>Spring Offensive, March 1918</li>
-            <li>Village front, Lighthouse point, Sawmill Valley, Railhead, Fort Vaux, a Zeppelin above the clouds, and a training camp</li>
+            <li>Nimy, Mons, 1914</li>
+            <li>Lighthouse point, Sawmill Valley, Railhead, Fort Vaux, a Zeppelin above the clouds, and a training camp</li>
           </ul>
         </section>
         <section class="more" id="writing">
@@ -148,7 +149,7 @@ const pipeline = [
         <table class="spec">
           <tbody>
             <tr><th scope="row">Battles</th><td>Up to 64 soldiers a side, with bots</td></tr>
-            <tr><th scope="row">Co-op</th><td>Up to 4 players, 32 soldiers a side</td></tr>
+            <tr><th scope="row">Online</th><td>Co-op for up to 4, or public battles for up to 32 players, with up to 32 soldiers a side</td></tr>
             <tr><th scope="row">Maps</th><td>12</td></tr>
             <tr><th scope="row">Arsenal</th><td>Rifles, machine guns, mortars, flamethrowers, artillery, gas, tanks</td></tr>
             <tr><th scope="row">Destruction</th><td>Craters, cut wire, collapsing buildings</td></tr>
