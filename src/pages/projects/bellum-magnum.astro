@@ -14,10 +14,10 @@ const posts = (await getListedPosts()).filter((p) => p.data.series === 'bellum-m
 const description =
   'A free WW1 trench shooter in the browser by Cody Morterud. 64 soldiers a side, four-player co-op on Cloudflare Durable Objects, and how it is built and tested.';
 const shots = [
-  { src: `${media}/zero-hour.jpg`, alt: 'A creeping barrage lands on the German line at zero hour', width: 960, height: 480 },
-  { src: `${media}/spring-offensive.jpg`, alt: 'A British squad forms up in the morning fog on Spring Offensive', width: 960, height: 540 },
-  { src: `${media}/verdun.jpg`, alt: 'French troops in the shell-stripped woods at Verdun', width: 640, height: 400 },
-  { src: `${media}/gallipoli.jpg`, alt: 'Boats land troops on the beach at Gallipoli', width: 640, height: 400 },
+  { src: `${media}/zero-hour.jpg`, alt: 'Riflemen in a line watch shells burst on a low hill', caption: 'Spring Offensive, 21 March 1918: German storm troops behind the opening bombardment.', width: 1280, height: 800 },
+  { src: `${media}/verdun.jpg`, alt: 'Soldiers in blue run past broken brick walls and stripped trees', caption: 'Verdun, June 1916: a French section crosses what is left of Fleury.', width: 1280, height: 800 },
+  { src: `${media}/gallipoli.jpg`, alt: 'A pier and small boats on a beach with warships offshore', caption: 'Gallipoli, August 1915: the landing beach, with the fleet offshore.', width: 1280, height: 800 },
+  { src: `${media}/spring-offensive.jpg`, alt: 'A boxy green tank with a black cross drives between belts of wire', caption: 'A German A7V drives west through the wire on Spring Offensive.', width: 1280, height: 800 },
 ];
 const jsonLd = [
   gameSchema({
@@ -36,27 +36,27 @@ const jsonLd = [
 const layers = [
   [
     { title: 'Bellum Magnum', path: 'src/', note: 'Maps, weapons, HUD, co-op rules' },
-    { title: 'Skirmish', path: 'examples/skirmish/', note: 'A second small game, built only on the layers below' },
+    { title: 'Skirmish', path: 'examples/skirmish/', note: 'Eight a side in a container yard, to prove the layers work without the game' },
   ],
   [
-    { title: 'Bot AI', path: 'src/ai/', note: 'Commander, squads, senses, aim', core: true },
-    { title: 'Netcode', path: 'src/net/', note: 'Playout clock, rewind, delta snapshots', core: true },
+    { title: 'Bot AI', path: 'src/ai/', note: 'Commander, flanking sections, hearing and sight, morale', core: true },
+    { title: 'Netcode', path: 'src/net/', note: 'Jitter buffer, hit rewind up to 400 ms, delta snapshots', core: true },
   ],
-  [{ title: 'Engine', path: 'src/engine/', note: 'Collision, route finding, fixed 30 Hz tick, rendering techniques', core: true }],
+  [{ title: 'Engine', path: 'src/engine/', note: 'Colliders, route graphs, 30 Hz tick, PlayCanvas batching and shadows', core: true }],
 ];
 const results = [
-  { what: 'Server tick, p95, 32 a side', before: '22 ms', after: '11 ms', pr: 301 },
-  { what: 'Snapshot size, 32 a side', before: '20.0 KB', after: '8.2 KB', pr: 499 },
-  { what: 'Other soldiers frozen, per minute', before: '7.3 to 12', after: '2.7 to 3.3', pr: 453 },
-  { what: 'Position corrections over 5 cm in a 10 s sprint', before: '53', after: '0', pr: 297 },
+  { what: 'Server tick p95, 32 a side', fix: 'New craters no longer restart the bots\' route rebuild', before: '22 ms', after: '11 ms', pr: 301 },
+  { what: 'Snapshot size, 32 a side', fix: 'Only fields that changed are sent', before: '20.0 KB', after: '8.2 KB', pr: 499 },
+  { what: 'Other soldiers frozen, per minute', fix: 'They keep moving up to 66 ms past a late snapshot', before: '7.3 to 12', after: '2.7 to 3.3', pr: 453 },
+  { what: 'Corrections over 5 cm in a 10 s sprint', fix: 'Page and server walk with the same function', before: '53', after: '0', pr: 297 },
 ];
 const pipeline = [
-  { title: 'Build and test', note: 'Type check, layer rules, and 2,100+ tests in four shards' },
-  { title: 'Play the build', note: 'Seven browser and OS pairs, including Safari on macOS and Edge on Windows' },
-  { title: 'Co-op round', note: 'Two browsers join a room and play' },
-  { title: 'Render every map', note: 'Browser errors or missing assets fail the run' },
-  { title: 'Deploy', note: 'Site and co-op server together, to Cloudflare' },
-  { title: 'Play the live site', note: 'Solo, then two players in co-op, before the release is stamped' },
+  { title: 'Build and test', note: 'TypeScript, dependency rules, and 2,100+ tests in four shards' },
+  { title: 'Play the build', note: 'In Chrome, Firefox, Edge and Safari. Added after a battle that froze at the countdown in Safari reached production on December 19' },
+  { title: 'Co-op round', note: 'Two browsers play Fort Vaux together on a local server' },
+  { title: 'Render every map', note: 'In headless Chrome. A WebGL failure or a missing asset stops the deploy' },
+  { title: 'Deploy', note: 'One Cloudflare deploy for the site and the co-op Worker' },
+  { title: 'Play the live site', note: 'Solo, and as two players joining a squad by invite link' },
 ];
 ---
 <Base title="Bellum Magnum: a WW1 trench shooter in the browser" description={description} og="projects/bellum-magnum" jsonLd={jsonLd}>
@@ -72,7 +72,7 @@ const pipeline = [
     </header>
 
     <Gallery
-      video={{ src: `${media}/barrage.mp4`, poster: `${media}/barrage.jpg`, label: 'A British barrage lands on the German line at Ypres', width: 640, height: 360 }}
+      video={{ src: `${media}/barrage.mp4`, poster: `${media}/barrage.jpg`, label: 'A British barrage lands on the German line at Ypres, seen across no man\'s land.', width: 960, height: 540 }}
     />
 
     <section class="section" id="results">
@@ -84,7 +84,7 @@ const pipeline = [
             <thead><tr><th scope="col">Measured</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
             <tbody>
               {results.map((r) => (
-                <tr><td>{r.what}</td><td>{r.before}</td><td><strong>{r.after}</strong></td><td><a href={`${repo}/pull/${r.pr}`}>PR {r.pr}</a></td></tr>
+                <tr><td>{r.what}<span class="fix">{r.fix}</span></td><td>{r.before}</td><td><strong>{r.after}</strong></td><td><a href={`${repo}/pull/${r.pr}`}>PR {r.pr}</a></td></tr>
               ))}
             </tbody>
           </table>
@@ -101,7 +101,7 @@ const pipeline = [
           <LayerStack
             label="Bellum Magnum's code layers"
             rows={layers}
-            caption="CI fails if a layer imports the game, or if the simulation or the server loads the renderer."
+            caption="dependency-cruiser fails CI if a layer imports the game, or if the simulation or the co-op server loads PlayCanvas."
           />
           <p class="note">
             <a href={`${repo}/blob/main/ARCHITECTURE.md`}>Architecture</a>{' · '}
@@ -195,6 +195,12 @@ const pipeline = [
   .results td {
     width: auto;
     padding-inline: 0 1rem;
+  }
+  .fix {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--muted);
   }
   .results td:nth-child(n + 2) {
     white-space: nowrap;
