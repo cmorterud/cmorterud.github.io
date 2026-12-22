@@ -1,5 +1,5 @@
 ---
-/** A short looping clip followed by a grid of screenshots, for a project page. */
+/** A short looping clip, a grid of screenshots, or both, for a project page. */
 export interface Shot {
   src: string;
   alt: string;
@@ -7,19 +7,23 @@ export interface Shot {
   height: number;
 }
 interface Props {
-  video: { src: string; poster: string; label: string; width: number; height: number };
-  shots: Shot[];
+  video?: { src: string; poster: string; label: string; width: number; height: number };
+  shots?: Shot[];
 }
-const { video, shots } = Astro.props;
+const { video, shots = [] } = Astro.props;
 ---
+{video && (
 <figure class="clip panel">
   <video src={video.src} poster={video.poster} width={video.width} height={video.height} autoplay muted loop playsinline preload="metadata" aria-label={video.label}></video>
 </figure>
+)}
+{shots.length > 0 && (
 <div class="shots">
   {shots.map((s) => (
     <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" />
   ))}
 </div>
+)}
 
 <style>
   .clip {

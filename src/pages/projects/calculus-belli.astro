@@ -58,7 +58,6 @@ const determinism = [
 
     <Gallery
       video={{ src: `${media}/torpedo-swarm.mp4`, poster: `${media}/torpedo-swarm.jpg`, label: 'Torpedo bombers fan out over the islands and attack an escorted fleet', width: 960, height: 600 }}
-      shots={shots}
     />
 
     <section class="section" id="architecture">
@@ -87,6 +86,11 @@ const determinism = [
           </p>
         </div>
       </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Screenshots</h2></div>
+      <Gallery shots={shots} />
     </section>
 
     <div class="layout section">

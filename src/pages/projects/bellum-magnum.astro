@@ -73,7 +73,6 @@ const pipeline = [
 
     <Gallery
       video={{ src: `${media}/barrage.mp4`, poster: `${media}/barrage.jpg`, label: 'A British barrage lands on the German line at Ypres', width: 640, height: 360 }}
-      shots={shots}
     />
 
     <section class="section" id="results">
@@ -122,6 +121,11 @@ const pipeline = [
       </div>
     </section>
 
+    <section class="section">
+      <div class="section-head"><h2>Screenshots</h2></div>
+      <Gallery shots={shots} />
+    </section>
+
     <div class="layout section">
       <div>
         <section>
@@ -149,6 +153,8 @@ const pipeline = [
             <tr><th scope="row">Arsenal</th><td>Rifles, machine guns, mortars, flamethrowers, artillery, gas, tanks</td></tr>
             <tr><th scope="row">Destruction</th><td>Craters, cut wire, collapsing buildings</td></tr>
             <tr><th scope="row">Built with</th><td>TypeScript, PlayCanvas, Cloudflare Workers and Durable Objects</td></tr>
+            <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
+            <tr><th scope="row">Code by</th><td>Mostly AI coding agents</td></tr>
             <tr><th scope="row">Plays on</th><td>Desktop browser, keyboard and mouse</td></tr>
             <tr><th scope="row">Price</th><td>Free, no sign-in</td></tr>
             <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
