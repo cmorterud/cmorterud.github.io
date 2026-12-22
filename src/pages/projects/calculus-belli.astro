@@ -13,10 +13,10 @@ const posts = (await getListedPosts()).filter((p) => p.data.series === 'sim-engi
 const description =
   'A free real-time strategy game in the browser by Cody Morterud. 96 units and structures, a deterministic Rust engine tested to 5,000 units, written by AI agents.';
 const shots = [
-  { src: `${media}/battle-at-the-pass.jpg`, alt: 'Red tanks charge a line of blue walkers beside a shield dome', caption: '70 medium tanks charge eight Heavy Walkers across the land bridge on Twin Passes.', width: 1280, height: 800 },
-  { src: `${media}/coastal-assault.jpg`, alt: 'Blue hovercraft leaving wakes as they drive up onto an island', caption: '14 assault hovercraft cross an islet on Scattered Isles on their way to a shore battery.', width: 1280, height: 800 },
-  { src: `${media}/fleet-against-air.jpg`, alt: 'Red warships inside layered shields as burning aircraft fall outside', caption: 'A battleship, a battlecruiser and 18 escorts under attack from 20 heavy gunships.', width: 1280, height: 800 },
-  { src: `${media}/strategic-strike.jpg`, alt: 'A missile drops onto a red base inside a shield dome', caption: 'A strategic missile a moment before it hits a shielded base on Highland.', width: 1280, height: 800 },
+  { src: `${media}/battle-at-the-pass.jpg`, alt: 'Red tanks trade fire with a line of blue walkers, each inside its own small shield', caption: '70 medium tanks charge eight Heavy Walkers across the land bridge on Twin Passes.', width: 1280, height: 800 },
+  { src: `${media}/coastal-assault.jpg`, alt: 'Two rows of blue hovercraft reach a green island, trailing wakes', caption: '14 assault hovercraft land on an islet on Scattered Isles, on their way to a shore battery.', width: 1280, height: 800 },
+  { src: `${media}/fleet-against-air.jpg`, alt: 'Red warships inside layered shields as shot-down aircraft trail smoke outside', caption: 'A battleship, a battlecruiser and 18 escorts under attack from 20 heavy gunships.', width: 1280, height: 800 },
+  { src: `${media}/strategic-strike.jpg`, alt: 'An orange fireball and a column of smoke over a grassy hill', caption: 'A strategic missile hits a shielded base on Highland.', width: 1280, height: 800 },
 ];
 const jsonLd = [
   gameSchema({

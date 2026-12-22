@@ -11,7 +11,7 @@ export async function getStaticPaths() {
     },
     {
       params: { key: 'projects/bellum-magnum' },
-      props: { kicker: 'Browser game', title: 'Bellum Magnum', meta: 'WW1 trench shooter · bellummagnum.com', image: 'assets/projects/bellum-magnum/zero-hour.jpg' },
+      props: { kicker: 'Browser game', title: 'Bellum Magnum', meta: 'WW1 trench shooter · bellummagnum.com', image: 'assets/projects/bellum-magnum/verdun.jpg' },
     },
   ];
   for (const p of posts) {
