@@ -1,0 +1,103 @@
+---
+/** The three projects, with a picture each. Used on the home and Projects pages. */
+interface Props {
+  heading?: 'h2' | 'h3';
+}
+const { heading: H = 'h2' } = Astro.props;
+const projects = [
+  {
+    href: '/projects/calculus-belli/',
+    name: 'Calculus Belli',
+    image: 'calculus-belli',
+    text: 'Real-time strategy game in the browser. Specified and playtested by me, coded by AI agents.',
+    facts: '5,000 units in the largest tested battle · same result on 5 platforms · 1,434 tests',
+    tags: 'Rust, WebAssembly, wgpu',
+  },
+  {
+    href: '/projects/bellum-magnum/',
+    name: 'Bellum Magnum',
+    image: 'bellum-magnum',
+    text: 'WW1 trench shooter in the browser. Bot battles, solo or in four-player co-op.',
+    facts: 'Up to 64 soldiers a side · server at 30 ticks a second · 2,100+ tests',
+    tags: 'TypeScript, PlayCanvas, Cloudflare Durable Objects',
+  },
+  {
+    href: '/writing/building-verba-latin-dictionary/',
+    name: 'Verba',
+    image: 'verba',
+    text: 'Latin dictionary and reader, built from OCR of printed books.',
+    facts: 'About 11,550 static pages · OCR character error cut from 2.58% to 1.60%',
+    tags: 'JavaScript, Python, Tesseract',
+  },
+];
+---
+<ul class="projects">
+  {projects.map((p) => (
+    <li>
+      <a href={p.href}>
+        <img src={`/assets/thumbs/${p.image}.jpg`} alt="" width="640" height="400" decoding="async" />
+        <div>
+          <H>{p.name}</H>
+          <p>{p.text}</p>
+          <p class="facts">{p.facts}</p>
+          <p class="tags">{p.tags}</p>
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+  a {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+    padding-block: 1.5rem;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  h2,
+  h3 {
+    font-size: 1.2rem;
+    margin: 0 0 0.3rem;
+  }
+  a:hover h2,
+  a:hover h3 {
+    color: var(--accent);
+  }
+  p {
+    margin: 0;
+  }
+  .facts {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--fg-strong);
+  }
+  .tags {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    a {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
+import ProjectCards from '../components/ProjectCards.astro';
+import InputDelayChart from '../components/InputDelayChart.astro';
 import { SITE, getListedPosts, personSchema } from '../lib/site';
 
 // Hand-picked, in this order.
@@ -55,27 +57,15 @@ const jsonLd = [
         <h2>Projects</h2>
         <a href="/projects/">All projects</a>
       </div>
-      <a class="project" href="/projects/calculus-belli/">
-        <div>
-          <h3>Calculus Belli</h3>
-          <p>Real-time strategy game in the browser. Specified and playtested by me, coded by AI agents.</p>
-        </div>
-        <dl class="facts">
-          <div><dt>96</dt><dd>units and structures</dd></div>
-          <div><dt>5,000</dt><dd>units in the largest tested battle</dd></div>
-          <div><dt>1,131</dt><dd>tests</dd></div>
-        </dl>
-      </a>
-      <a class="project" href="/projects/bellum-magnum/">
-        <div>
-          <h3>Bellum Magnum</h3>
-          <p>WW1 trench shooter in the browser. Bot battles with artillery, gas and tanks.</p>
-        </div>
-        <dl class="facts">
-          <div><dt>64</dt><dd>soldiers a side</dd></div>
-          <div><dt>10</dt><dd>maps</dd></div>
-        </dl>
-      </a>
+      <ProjectCards heading="h3" />
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Measured</h2>
+        <a href="/projects/bellum-magnum/#results">More results</a>
+      </div>
+      <div class="measured"><InputDelayChart /></div>
     </section>
 
     <section class="section">
@@ -120,47 +110,9 @@ const jsonLd = [
     margin: 0.9rem 0 0;
     font-size: 0.9375rem;
   }
-  .project {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1rem 3rem;
-    align-items: center;
-    padding: 1.5rem 0 0.5rem;
-    text-decoration: none;
-    color: var(--fg);
-  }
-  .project h3 {
-    font-size: 1.2rem;
-    margin: 0 0 0.3rem;
-  }
-  .project:hover h3 {
-    color: var(--accent);
-  }
-  .project p {
-    margin: 0;
-    color: var(--muted);
-  }
-  .facts {
-    display: grid;
-    gap: 0.35rem;
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--muted);
-  }
-  .facts div {
-    display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
-  }
-  .facts dt {
-    width: 3rem;
-    flex: none;
-    text-align: right;
-    font-weight: 600;
-    color: var(--fg-strong);
-  }
-  .facts dd {
-    margin: 0;
+  .measured {
+    max-width: 44rem;
+    padding-top: 0.5rem;
   }
   @media (max-width: 720px) {
     .hero {
@@ -172,9 +124,6 @@ const jsonLd = [
     .portrait {
       width: 5rem;
       height: 5rem;
-    }
-    .project {
-      grid-template-columns: 1fr;
     }
   }
 </style>

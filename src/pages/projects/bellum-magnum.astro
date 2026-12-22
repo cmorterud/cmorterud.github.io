@@ -2,13 +2,17 @@
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import Gallery from '../../components/Gallery.astro';
+import LayerStack from '../../components/LayerStack.astro';
+import Pipeline from '../../components/Pipeline.astro';
+import InputDelayChart from '../../components/InputDelayChart.astro';
 import { SITE, getListedPosts, personSchema, gameSchema, breadcrumbs } from '../../lib/site';
 
 const page = '/projects/bellum-magnum/';
 const media = '/assets/projects/bellum-magnum';
+const repo = 'https://github.com/cmorterud/bellum-magnum';
 const posts = (await getListedPosts()).filter((p) => p.data.series === 'bellum-magnum').reverse();
 const description =
-  'A free WW1 trench shooter in the browser by Cody Morterud. Up to 64 soldiers a side on ten maps, from Ypres to Gallipoli, with artillery, gas and tanks.';
+  'A free WW1 trench shooter in the browser by Cody Morterud. 64 soldiers a side, four-player co-op on Cloudflare Durable Objects, and how it is built and tested.';
 const shots = [
   { src: `${media}/zero-hour.jpg`, alt: 'A creeping barrage lands on the German line at zero hour', width: 960, height: 480 },
   { src: `${media}/spring-offensive.jpg`, alt: 'A British squad forms up in the morning fog on Spring Offensive', width: 960, height: 540 },
@@ -19,14 +23,40 @@ const jsonLd = [
   gameSchema({
     page,
     name: 'Bellum Magnum',
-    description: 'A free First World War trench shooter that runs in the browser: 50 v 50 bot battles across Ypres, Verdun and other fronts, with artillery, gas, tanks and destructible trenches.',
+    description: 'A free First World War trench shooter that runs in the browser: battles of up to 64 soldiers a side across Ypres, Verdun and other fronts, solo or in co-op, with artillery, gas, tanks and destructible trenches.',
     url: SITE.bellumMagnum,
-    source: 'https://github.com/cmorterud/bellum-magnum',
+    source: repo,
+    playMode: ['SinglePlayer', 'CoOp'],
     genre: ['First-person shooter', 'Third-person shooter', 'War'],
     screenshots: [`${media}/barrage.jpg`, ...shots.map((s) => s.src)],
   }),
   personSchema,
   breadcrumbs('Bellum Magnum', page),
+];
+const layers = [
+  [
+    { title: 'Bellum Magnum', path: 'src/', note: 'Maps, weapons, HUD, co-op rules' },
+    { title: 'Skirmish', path: 'examples/skirmish/', note: 'A second small game, built only on the layers below' },
+  ],
+  [
+    { title: 'Bot AI', path: 'src/ai/', note: 'Commander, squads, senses, aim', core: true },
+    { title: 'Netcode', path: 'src/net/', note: 'Playout clock, rewind, delta snapshots', core: true },
+  ],
+  [{ title: 'Engine', path: 'src/engine/', note: 'Collision, route finding, fixed 30 Hz tick, rendering techniques', core: true }],
+];
+const results = [
+  { what: 'Server tick, p95, 32 a side', before: '22 ms', after: '11 ms', pr: 301 },
+  { what: 'Snapshot size, 32 a side', before: '20.0 KB', after: '8.2 KB', pr: 499 },
+  { what: 'Other soldiers frozen, per minute', before: '7.3 to 12', after: '2.7 to 3.3', pr: 453 },
+  { what: 'Position corrections over 5 cm in a 10 s sprint', before: '53', after: '0', pr: 297 },
+];
+const pipeline = [
+  { title: 'Build and test', note: 'Type check, layer rules, and 2,100+ tests in four shards' },
+  { title: 'Play the build', note: 'Seven browser and OS pairs, including Safari on macOS and Edge on Windows' },
+  { title: 'Co-op round', note: 'Two browsers join a room and play' },
+  { title: 'Render every map', note: 'Browser errors or missing assets fail the run' },
+  { title: 'Deploy', note: 'Site and co-op server together, to Cloudflare' },
+  { title: 'Play the live site', note: 'Solo, then two players in co-op, before the release is stamped' },
 ];
 ---
 <Base title="Bellum Magnum: a WW1 trench shooter in the browser" description={description} og="projects/bellum-magnum" jsonLd={jsonLd}>
@@ -34,10 +64,10 @@ const jsonLd = [
     <header class="page-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
       <h1>Bellum Magnum</h1>
-      <p class="lede">First World War trench shooter in the browser. Battles against bots, up to 64 soldiers a side.</p>
+      <p class="lede">First World War trench shooter in the browser. Battles against bots, up to 64 soldiers a side, solo or with up to four players.</p>
       <div class="actions">
         <a class="button primary" href={SITE.bellumMagnum}>Play at bellummagnum.com ↗</a>
-        <a class="button" href="https://github.com/cmorterud/bellum-magnum">Source</a>
+        <a class="button" href={repo}>Source</a>
       </div>
     </header>
 
@@ -45,6 +75,52 @@ const jsonLd = [
       video={{ src: `${media}/barrage.mp4`, poster: `${media}/barrage.jpg`, label: 'A British barrage lands on the German line at Ypres', width: 640, height: 360 }}
       shots={shots}
     />
+
+    <section class="section" id="results">
+      <div class="section-head"><h2>Co-op results</h2></div>
+      <div class="two">
+        <InputDelayChart />
+        <div class="scroll">
+          <table class="spec results">
+            <thead><tr><th scope="col">Measured</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
+            <tbody>
+              {results.map((r) => (
+                <tr><td>{r.what}</td><td>{r.before}</td><td><strong>{r.after}</strong></td><td><a href={`${repo}/pull/${r.pr}`}>PR {r.pr}</a></td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="note">From local test harnesses and the co-op simulator, not from players.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="section-head"><h2>How it is built</h2></div>
+      <div class="two">
+        <div>
+          <h3>Layers</h3>
+          <LayerStack
+            label="Bellum Magnum's code layers"
+            rows={layers}
+            caption="CI fails if a layer imports the game, or if the simulation or the server loads the renderer."
+          />
+          <p class="note">
+            <a href={`${repo}/blob/main/ARCHITECTURE.md`}>Architecture</a>{' · '}
+            <a href={`${repo}/blob/main/.dependency-cruiser.cjs`}>Layer rules</a>{' · '}
+            <a href="https://bellummagnum.com/engineering/co-op/">Co-op design</a>
+          </p>
+        </div>
+        <div>
+          <h3>From merge to release</h3>
+          <Pipeline steps={pipeline} />
+          <p class="note">
+            <a href={`${repo}/actions/workflows/production.yml`}>Production runs</a>{' · '}
+            <a href={`${repo}/blob/main/.github/workflows/ci.yml`}>Pipeline definition</a>{' · '}
+            <a href={`${repo}/actions/workflows/coop-sim.yml`}>Nightly co-op simulation</a>
+          </p>
+        </div>
+      </div>
+    </section>
 
     <div class="layout section">
       <div>
@@ -54,7 +130,8 @@ const jsonLd = [
             <li>Ypres, August 1917, in the rain, by day and by night</li>
             <li>Verdun, June 1916</li>
             <li>Gallipoli, August 1915</li>
-            <li>Spring Offensive, Village front, Lighthouse point, Fort Vaux, a Zeppelin above the clouds, and a training camp</li>
+            <li>Spring Offensive, March 1918</li>
+            <li>Village front, Lighthouse point, Sawmill Valley, Railhead, Fort Vaux, a Zeppelin above the clouds, and a training camp</li>
           </ul>
         </section>
         <section class="more" id="writing">
@@ -66,11 +143,12 @@ const jsonLd = [
       <aside class="facts panel" aria-label="Project facts">
         <table class="spec">
           <tbody>
-            <tr><th scope="row">Battles</th><td>You and bots, up to 64 soldiers a side</td></tr>
-            <tr><th scope="row">Maps</th><td>10</td></tr>
+            <tr><th scope="row">Battles</th><td>Up to 64 soldiers a side, with bots</td></tr>
+            <tr><th scope="row">Co-op</th><td>Up to 4 players, 32 soldiers a side</td></tr>
+            <tr><th scope="row">Maps</th><td>12</td></tr>
             <tr><th scope="row">Arsenal</th><td>Rifles, machine guns, mortars, flamethrowers, artillery, gas, tanks</td></tr>
             <tr><th scope="row">Destruction</th><td>Craters, cut wire, collapsing buildings</td></tr>
-            <tr><th scope="row">Built with</th><td>TypeScript, PlayCanvas</td></tr>
+            <tr><th scope="row">Built with</th><td>TypeScript, PlayCanvas, Cloudflare Workers and Durable Objects</td></tr>
             <tr><th scope="row">Plays on</th><td>Desktop browser, keyboard and mouse</td></tr>
             <tr><th scope="row">Price</th><td>Free, no sign-in</td></tr>
             <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
@@ -87,6 +165,33 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.75rem;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 3.5rem;
+    align-items: start;
+    padding-top: 0.75rem;
+  }
+  .two h3 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .note {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  .results th,
+  .results td {
+    width: auto;
+    padding-inline: 0 1rem;
+  }
+  .results td:nth-child(n + 2) {
+    white-space: nowrap;
   }
   .layout {
     display: grid;
@@ -117,7 +222,14 @@ const jsonLd = [
   .facts .spec th {
     width: 7.5rem;
   }
+  @media (max-width: 560px) {
+    .results th,
+    .results td {
+      padding-right: 0.6rem;
+    }
+  }
   @media (max-width: 960px) {
+    .two,
     .layout {
       grid-template-columns: 1fr;
     }

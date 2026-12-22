@@ -2,10 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import Gallery from '../../components/Gallery.astro';
+import LayerStack from '../../components/LayerStack.astro';
+import Pipeline from '../../components/Pipeline.astro';
 import { SITE, getListedPosts, personSchema, gameSchema, breadcrumbs } from '../../lib/site';
 
 const page = '/projects/calculus-belli/';
 const media = '/assets/projects/calculus-belli';
+const repo = 'https://github.com/cmorterud/calculus-belli';
 const posts = (await getListedPosts()).filter((p) => p.data.series === 'sim-engine');
 const description =
   'A free real-time strategy game in the browser by Cody Morterud. 96 units and structures, a deterministic Rust engine tested to 5,000 units, written by AI agents.';
@@ -21,12 +24,24 @@ const jsonLd = [
     name: 'Calculus Belli',
     description: 'A free real-time strategy game that runs in the browser: build an economy, out-produce your opponent across land, sea and air, and destroy their commander.',
     url: SITE.calculusBelli,
-    source: 'https://github.com/cmorterud/calculus-belli',
+    source: repo,
     genre: ['Real-time strategy', 'Strategy'],
     screenshots: [`${media}/torpedo-swarm.jpg`, ...shots.map((s) => s.src)],
   }),
   personSchema,
   breadcrumbs('Calculus Belli', page),
+];
+const layers = [
+  [
+    { title: 'Game', path: 'src/', note: 'Rendering (wgpu), interface, input, sound, online play' },
+    { title: 'Balance tools', path: 'crates/sim-balance/', note: 'Cost model, equal-cost duels, AI soak matches' },
+  ],
+  [{ title: 'Simulation', path: 'crates/sim-core/', note: 'Fixed-point math, units, combat, path finding, AI, replays', core: true }],
+];
+const determinism = [
+  { title: 'Run the same seeded battles', note: 'Linux x64, Linux ARM, macOS ARM, Windows x64 and WebAssembly' },
+  { title: 'Export checksums', note: 'Each platform writes its simulation checkpoints to a file' },
+  { title: 'Compare', note: 'Any difference between platforms fails the pull request' },
 ];
 ---
 <Base title="Calculus Belli: a real-time strategy game in the browser" description={description} og="projects/calculus-belli" jsonLd={jsonLd}>
@@ -37,7 +52,7 @@ const jsonLd = [
       <p class="lede">Real-time strategy game in the browser. I write the spec and playtest it; AI coding agents write the code.</p>
       <div class="actions">
         <a class="button primary" href={SITE.calculusBelli}>Play at calculusbelli.com ↗</a>
-        <a class="button" href="https://github.com/cmorterud/calculus-belli">Source</a>
+        <a class="button" href={repo}>Source</a>
       </div>
     </header>
 
@@ -45,6 +60,34 @@ const jsonLd = [
       video={{ src: `${media}/torpedo-swarm.mp4`, poster: `${media}/torpedo-swarm.jpg`, label: 'Torpedo bombers fan out over the islands and attack an escorted fleet', width: 960, height: 600 }}
       shots={shots}
     />
+
+    <section class="section" id="architecture">
+      <div class="section-head"><h2>How it is built</h2></div>
+      <div class="two">
+        <div>
+          <h3>Crates</h3>
+          <LayerStack
+            label="Calculus Belli's crates"
+            rows={layers}
+            caption="The simulation crate has no graphics, window or audio dependencies. Lint rules ban hash maps and clocks, which would make results differ between runs."
+          />
+          <p class="note">
+            <a href={`${repo}/blob/main/SPECIFICATION.md`}>Engine spec</a>{' · '}
+            <a href={`${repo}/blob/main/clippy.toml`}>Lint rules</a>{' · '}
+            <a href={`${repo}/blob/main/docs/how-balance-works.md`}>Balance model</a>
+          </p>
+        </div>
+        <div>
+          <h3>Same result on every platform</h3>
+          <Pipeline steps={determinism} />
+          <p class="note">
+            <a href={`${repo}/actions/workflows/ci.yml`}>CI runs</a>{' · '}
+            <a href={`${repo}/blob/main/scripts/compare_determinism.py`}>Comparison script</a>{' · '}
+            <a href="https://calculusbelli.com/?watch&map=highland&seed=223&view=all">Replay a match from its seed</a>
+          </p>
+        </div>
+      </div>
+    </section>
 
     <div class="layout section">
       <div>
@@ -77,8 +120,9 @@ const jsonLd = [
           <tbody>
             <tr><th scope="row">Units</th><td>96 units and structures, land, sea and air</td></tr>
             <tr><th scope="row">Scale</th><td>Tested to 5,000 units and 2,000 shells</td></tr>
-            <tr><th scope="row">Simulation</th><td>Deterministic, fixed-point; same result on Linux, Windows and macOS</td></tr>
-            <tr><th scope="row">Code</th><td>About 62,000 lines of Rust, 1,131 tests</td></tr>
+            <tr><th scope="row">Simulation</th><td>Deterministic, fixed-point; same result on Linux, Windows, macOS and WebAssembly</td></tr>
+            <tr><th scope="row">Code</th><td>About 104,000 lines, mostly Rust</td></tr>
+            <tr><th scope="row">Tests</th><td>1,434, with 80% line coverage</td></tr>
             <tr><th scope="row">Maps</th><td>5, plus a generator</td></tr>
             <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
             <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
@@ -97,6 +141,22 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.75rem;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 3.5rem;
+    align-items: start;
+    padding-top: 0.75rem;
+  }
+  .two h3 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .note {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
   }
   .layout {
     display: grid;
@@ -125,6 +185,7 @@ const jsonLd = [
     width: 7.5rem;
   }
   @media (max-width: 960px) {
+    .two,
     .layout {
       grid-template-columns: 1fr;
     }
