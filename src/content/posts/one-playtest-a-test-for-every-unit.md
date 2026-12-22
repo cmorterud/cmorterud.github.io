@@ -1,4 +1,5 @@
----title: "One Playtest, a Test for Every Unit"
+---
+title: "One Playtest, a Test for Every Unit"
 date: 2026-11-23T09:00:00-05:00
 description: "A playtest of sim-engine turned up shells that seemed to land short and bombers that circled forever. Instead of fixing two units, I asked for tests that check every unit against its own data. Those tests found bugs I never saw while playing."
 series: sim-engine
@@ -51,32 +52,7 @@ So the next test checks that every unit deals the damage per second its data pro
 
 If any weapon fails to fire, fires too slowly, or misses, the total comes up short.
 
-A simplified version:
-
-```rust
-#[test]
-fn every_unit_deals_its_damage_a_second_to_each_kind_of_target() {
-    let mut failures = Vec::new();
-    for unit in blueprints() {
-        for kind in [Kind::Land, Kind::Ship, Kind::Sub, Kind::Air] {
-            let weapons = weapons_that_hit(&unit, kind);
-            if weapons.is_empty() {
-                continue;
-            }
-            for setting in [Setting::StandingStill, Setting::MovingAlongside] {
-                let expected = damage_per_second(&weapons);
-                let measured = measure(&unit, kind, setting);
-                if !close_enough(measured, expected) {
-                    failures.push(format!("{} {setting:?} vs {kind:?}", unit.key));
-                }
-            }
-        }
-    }
-    assert!(failures.is_empty(), "{failures:#?}");
-}
-```
-
-The real test also places the shooter and target, picks how long to measure, and allows for scattered shots. The shape is the same: loop over the data, and collect every failure before reporting. One run shows every broken unit, not just the first.
+The test loops over every unit, every kind of target it can attack, standing still and moving. It collects every failure before reporting, so one run lists every broken unit instead of stopping at the first.
 
 It came to **91 cases**.
 
@@ -110,24 +86,13 @@ The frigate is the closest call. I might have noticed ships missing too often. B
 
 # 6. The same idea, everywhere
 
-Within about a day the pattern spread to the rest of the data. Each of these loops over every row and checks the game matches it:
-
-* Build time and build rate
-* Sight and radar range
-* Structure income and death blasts
-* Cost
-* Transport capacity
-* Missile and torpedo defenses
-* Builder capture, reclaim and repair rates
-* Enhancement effects
+Within about a day the pattern spread to build times, sight and radar range, income, cost, transport capacity, missile defenses, builder rates and enhancements. Each one loops over every row and checks the game matches it.
 
 A side effect: **new units are tested automatically.** Add a unit to the data and it is in every one of these tests on the next run.
 
 # What I took from it
 
-Playtesting and these tests do different jobs.
+* **Playtesting** tells me whether the data is right. A test can confirm a bomber deals the damage its data says. It cannot tell me that damage is too much against a factory. That is a judgment call about how the game should feel.
+* **The tests** tell me whether the game does what the data says, for every unit, every time the code changes. That is checking, and it should cover everything rather than a sample.
 
-* **Playtesting** tells me whether the data is right. A test can confirm a bomber deals exactly the damage its data says. It cannot tell me that damage is too much against a factory. That is a judgment call about how the game should feel.
-* **The tests** tell me whether the game does what the data says, for every unit, every time the code changes. That is not a judgment call. It is checking, and it should cover everything rather than a sample.
-
-The bugs I found by playing were the visible ones. The ones the tests found were quieter, and probably always the bigger group. If a playtest shows you one broken unit, do not assume the problem stops there. Test the whole category.
+The bugs I found by playing were the visible ones. The ones the tests found were quieter, and probably the bigger group. If a playtest shows you one broken unit, test the whole category.

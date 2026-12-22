@@ -1,4 +1,5 @@
----title: "Building a Latin Dictionary from OCR of Printed Books"
+---
+title: "Building a Latin Dictionary from OCR of Printed Books"
 date: 2026-12-19T10:20:00-05:00
 description: "How I built Verba, a free Latin dictionary and Vulgate reader, from OCR of public domain scans: fine-tuning Tesseract, cross-checking two copies, and static pages."
 ---
