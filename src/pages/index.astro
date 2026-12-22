@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import ProjectCards from '../components/ProjectCards.astro';
-import InputDelayChart from '../components/InputDelayChart.astro';
 import { SITE, getListedPosts, personSchema } from '../lib/site';
 
 // Hand-picked, in this order.
@@ -62,14 +61,6 @@ const jsonLd = [
 
     <section class="section">
       <div class="section-head">
-        <h2>Co-op latency</h2>
-        <a href="/projects/bellum-magnum/#results">More results</a>
-      </div>
-      <div class="measured"><InputDelayChart /></div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
         <h2>Selected writing</h2>
         <a href="/writing/">All {posts.length} posts</a>
       </div>
@@ -109,10 +100,6 @@ const jsonLd = [
     gap: 1.5rem;
     margin: 0.9rem 0 0;
     font-size: 0.9375rem;
-  }
-  .measured {
-    max-width: 44rem;
-    padding-top: 0.5rem;
   }
   @media (max-width: 720px) {
     .hero {
