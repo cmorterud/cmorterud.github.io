@@ -1,5 +1,5 @@
 ---
-title: "My Latin Dictionary Thought Aquinas Was Writing About Masks"
+title: "Checking a Latin Dictionary Against the Greek New Testament"
 date: 2026-12-23T17:00:00-05:00
 description: "Verba's word popups were built on a Classical Latin dictionary, so Christian Latin came out wrong. I used the Greek New Testament as an answer key to find the mistakes."
 ---
