@@ -8,8 +8,8 @@
     <title id="coop-flow-title">Bellum Magnum co-op: room and snapshot flow</title>
     <desc id="coop-flow-desc">
       Up to four browsers join a room through the Worker on bellummagnum.com, which checks the origin and rate
-      limit and routes the WebSocket to the room's Durable Object by name. The room runs the battle at 30 ticks a
-      second. Each browser sends one input per frame, tagged with the server tick on its screen. The room sends 15
+      limit and routes the WebSocket to the room's Durable Object by name. The room steps the battle 60 times a
+      second. Each browser sends one input per step, tagged with the server tick on its screen. The room sends 60
       snapshots a second, with poses every time, soldier cards and resting weapons only when they change, and
       destruction events in order. A browser that rejoins gets the whole destruction history and every card.
     </desc>
@@ -41,7 +41,7 @@
     <rect class="box accent" x="550" y="36" width="200" height="350" rx="8" />
     <text class="t" x="566" y="64">Room</text>
     <text class="s" x="566" y="84">one Durable Object per room</text>
-    <text class="r" x="566" y="122">battle sim, 30 ticks/s</text>
+    <text class="r" x="566" y="122">battle sim, 60 steps/s</text>
     <text class="r" x="566" y="144">up to 32 a side</text>
     <text class="r" x="566" y="166">hit history, last 14 ticks</text>
     <text class="r" x="566" y="188">destruction log</text>
@@ -59,7 +59,7 @@
 
     <!-- Snapshots -->
     <line class="a" x1="548" y1="298" x2="230" y2="298" marker-end="url(#coop-arrow)" />
-    <text class="l" x="380" y="256" text-anchor="middle">snapshot, 15 a second</text>
+    <text class="l" x="380" y="256" text-anchor="middle">snapshot, 60 a second</text>
     <text class="m" x="380" y="272" text-anchor="middle">poses every time · destruction events in order</text>
     <text class="m" x="380" y="288" text-anchor="middle">soldier cards, resting weapons on change</text>
 

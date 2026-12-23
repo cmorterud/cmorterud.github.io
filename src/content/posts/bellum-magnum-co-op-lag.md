@@ -7,7 +7,7 @@ series: bellum-magnum
 
 **In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. Co-op went live on December 5. Over the next two weeks I fixed five things that made it feel laggy. Here is what you would have felt, what was wrong, and what fixed it.
 
-**Update, December 22:** since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667), rooms step players, rounds and grenades 60 times a second. Bots, vehicles and guns still step 30 a second. The numbers below were measured at 30.
+**Update, December 22:** since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667), rooms step players, rounds and grenades 60 times a second. Bots, vehicles and guns still step 30 a second. The numbers below were measured at 30. The [engineering article](https://bellummagnum.com/engineering/co-op/) has the cost at 60.
 
 Two terms: the **server** runs the battle, and a **snapshot** is its picture of the battle, sent to each player several times a second. How the server is built is in [an earlier post](/writing/bellum-magnum-co-op-durable-objects/). Most numbers below come from local tests or a simulator, not from players.
 
@@ -68,7 +68,7 @@ Two smaller fixes sit alongside this. Server slowdowns, mostly from bots re-plan
 2. [PR 498](https://github.com/cmorterud/bellum-magnum/pull/498) stopped sending to a player whose connection is backed up. They skip a few snapshots and then catch up. Everyone else is unaffected.
 3. [PR 499](https://github.com/cmorterud/bellum-magnum/pull/499) sent only what changed since the last snapshot. A 32-a-side snapshot fell from 20.0 KB to **8.2 KB**.
 
-A live 16-a-side room then ran 145 to 265 KB/s per player, and [PR 504](https://github.com/cmorterud/bellum-magnum/pull/504) restored 32 a side. There is no live 32-a-side reading yet. The 8.2 KB snapshot works out to about 250 KB/s.
+A live 16-a-side room then ran 145 to 265 KB/s per player, and [PR 504](https://github.com/cmorterud/bellum-magnum/pull/504) restored 32 a side. There is no live 32-a-side reading yet. In the simulator, the same 32-a-side match costs each player 156 KB/s at 30 steps a second and 182 KB/s at 60. The extra snapshots are small ones.
 
 # What held up
 
