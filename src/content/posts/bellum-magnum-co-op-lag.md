@@ -5,237 +5,75 @@ description: "The series of changes that made Bellum Magnum's browser co-op feel
 series: bellum-magnum
 ---
 
-[Bellum Magnum](https://bellummagnum.com) is a First World War trench shooter
-that runs in the browser. Its co-op went live on December 5. Each room is a
-Cloudflare Durable Object running the battle at 30 ticks a second, with up to
-four players and the rest of the 32-a-side armies played by bots. How the room
-itself works is in
-[an earlier post](/writing/bellum-magnum-co-op-durable-objects/). This one is
-about what came after: two weeks of pull requests whose goal was to make the
-game feel the way it does in single player.
+**In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. Co-op went live on December 5. Over the next two weeks I fixed five things that made it feel laggy. Here is what you would have felt, what was wrong, and what fixed it.
 
-"Lag" turned out to be four separate problems, each with its own fix:
+**Update, December 22:** since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667), rooms step players, rounds and grenades 60 times a second. Bots, vehicles and guns still step 30 a second. The numbers below were measured at 30.
 
-- **Input delay:** time from a key press to its effect on screen.
-- **Rubber banding:** your own soldier pulled back when the page's prediction
-  and the server disagree.
-- **Freezes and jumps:** other soldiers stopping and then hurrying on when a
-  snapshot is late.
-- **Backed-up links:** snapshots queuing in a socket faster than the
-  connection can drain them.
+Two terms: the **server** runs the battle, and a **snapshot** is its picture of the battle, sent to each player several times a second. How the server is built is in [an earlier post](/writing/bellum-magnum-co-op-durable-objects/). Most numbers below come from local tests or a simulator, not from players.
 
-Numbers below come from each pull request. Most are from local harnesses or
-the co-op simulator described further down, not from players, and each one
-says which.
+# 1. Controls felt slow, and stayed slow
 
-# A backlog that never drained
+**Felt:** a delay between pressing a key and seeing it happen. After a network hiccup it never went away.
 
-The first playtest over a real connection
-([PR 174](https://github.com/cmorterud/bellum-magnum/pull/174)) found that lag
-stuck after a spike. The page sent one input per tick and the room consumed one
-per tick, so any backlog from a spike stayed for the rest of the match: up to
-about 266 ms of extra delay. The room now folds the two oldest inputs into one
-tick once more than two are waiting, keeping one-shot presses like fire and
-reload.
+**Wrong:** your page sent one input per step, and the server used one per step. A backlog from a hiccup never drained. It added up to **266 ms** for the rest of the match.
 
-The same PR added a playout buffer. Other soldiers are drawn behind the newest
-snapshot by one snapshot gap plus the 90th-percentile jitter of the last four
-seconds, plus 5 ms, capped at 250 ms. The playout clock never jumps to a new
-delay. It runs up to 10% slow or 25% fast until it gets there. On a steady link
-the delay stays at one gap.
+**Fix** ([PR 174](https://github.com/cmorterud/bellum-magnum/pull/174), [PR 470](https://github.com/cmorterud/bellum-magnum/pull/470)): when inputs queue up, the server merges the two oldest into one step, keeping presses like fire and reload. Key press to confirmation on Fort Vaux fell from 105 ms to **72 ms** at a 40 ms connection.
 
-It also added a ping indicator measured from input sent to input confirmed.
-That number became the main measure of input delay for the rest of the work.
+# 2. Your soldier snapped back
 
-# Server stalls look like network jitter
+**Felt:** rubber banding. You walk, and the game yanks you backwards.
 
-Players on big maps saw "Your connection is uneven" while the network was fine.
-The room was the cause. A slow tick holds back the snapshot that follows it,
-and the playout buffer reads that as jitter, so a CPU spike on the server
-shows up as a longer delay for every player.
+**Wrong:** your page predicts your own movement, so you don't wait for the server. When the server steps you differently, it corrects you. Three things made them differ:
 
-Three fixes:
+* A late input made the server walk you one stride (23 cm) too far.
+* A long frame made the page send too few inputs.
+* The page drew corrections as instant jumps.
 
-| PR | Cause | Before | After |
-|---|---|---|---|
-| [240](https://github.com/cmorterud/bellum-magnum/pull/240) | Bot route rebuilds after shellfire, capped by count per tick | tick p99 43 ms, max 86 ms | 34 ms, 67 ms |
-| [301](https://github.com/cmorterud/bellum-magnum/pull/301) | Each new crater restarted a rebuild in progress, so it almost never finished | tick p95 22 ms | 11 ms |
-| [317](https://github.com/cmorterud/bellum-magnum/pull/317) | Gas exposure rebuilt every strike's patches on every route query | ticks over 30 ms: 39 in 3,000 | 9 |
+**Fix** ([PR 297](https://github.com/cmorterud/bellum-magnum/pull/297)): the page and server now share the same walking code, and corrections ease out over about a tenth of a second. In a harsh test (lag, jitter, stalls), corrections over 5 cm fell from **53 to 0** in 10 seconds of sprinting.
 
-PR 240 found that time budgets never fired in the Worker: its clock doesn't
-advance during CPU work, so a budget has to count steps instead. All three were
-measured in Node on Spring Offensive at 32 a side.
+Later, the same idea fixed jumps, climbs and drops ([PR 450](https://github.com/cmorterud/bellum-magnum/pull/450), [PR 469](https://github.com/cmorterud/bellum-magnum/pull/469)). A player on a 220 ms connection went from being pulled back 28.5 times a minute to once.
 
-# Hits where you aimed
+# 3. Other soldiers froze, then jumped
 
-Players see the battle 100 to 250 ms in the past, so a shot at a running bot
-landed behind him.
-[PR 241](https://github.com/cmorterud/bellum-magnum/pull/241) added server
-rewind. Each input carries the tick the screen was drawing, and the room judges
-that player's rounds against a ring buffer of the last 14 ticks of soldier
-poses, clamped to 400 ms. In the test, a shot at a bot crossing at 5 m/s, 8 m
-away, misses without rewind and hits with it.
-[PR 447](https://github.com/cmorterud/bellum-magnum/pull/447) did the same for
-bayonet thrusts and started the thrust on the page at the key press.
+**Felt:** enemies stop dead, then hurry forward.
 
-# Rubber banding while walking
+**Wrong:** your page draws other soldiers slightly in the past, so it always has a later snapshot to move toward. When a snapshot arrived late, it ran out and the world stopped. This happened 5 to 12 times a minute, even on a perfect server.
 
-[PR 297](https://github.com/cmorterud/bellum-magnum/pull/297) fixed visible
-rubber banding on a normal walk. There were three causes:
+**Fix** ([PR 453](https://github.com/cmorterud/bellum-magnum/pull/453)): the page carries soldiers on along their last movement for up to 66 ms, then eases them to the real position. In a 90-second test with four players:
 
-1. **The room and the page disagreed about steps.** When an input arrived a
-   tick late, the room walked the soldier on a guess of the last input and then
-   walked the late input as well, ending one stride (23 cm) ahead. Folded inputs
-   dropped a stride. Now a tick with no input takes no step, the late step is
-   walked when it arrives, and folds walk both steps. The room and the page
-   share one walking function, so the server's soldier lands exactly where the
-   page predicted.
-2. **Long frames dropped inputs.** A 100 ms frame sent two inputs for three
-   ticks. Co-op now sends up to six owed inputs.
-3. **Corrections were drawn as jumps.** The page now draws between the last two
-   predicted steps and eases a correction out over about 0.1 s. A teleport over
-   1.5 m still snaps.
-
-With 40 ms latency, up to 60 ms jitter, a 130 ms page stall every 1.5 s and a
-doubled server tick every 0.9 s, corrections over 5 cm went from 53 to 0 in a
-10-second sprint.
-
-[PR 299](https://github.com/cmorterud/bellum-magnum/pull/299) fixed the worst
-single case. On the emplaced machine gun, every snapshot reset the page's aim
-to the server's, which was a round trip old, so the gun snapped back. The page
-now keeps its own aim, clamped to the gun's arc.
-
-# Judder on a perfect connection
-
-[PR 316](https://github.com/cmorterud/bellum-magnum/pull/316) found judder at
-15 Hz even with no network delay. Animation clocks were computed from a blend
-factor that spans one tick in single player and two ticks between co-op
-snapshots, so they ran at half speed and then jumped. Tanks crept 5 mm a frame
-and then jumped 42 mm. Other soldiers turned in steps because their facing was
-never blended. After the fix, a moving tank's frame steps are 9.3 mm at p50 and
-9.7 mm at worst.
-
-The same PR shows your own shot the moment the trigger goes down, when the
-server is certain to fire it. Before, the bang, flash and recoil waited about a
-quarter of a second for the server. The round's flight and what it hits stay
-the server's. In the test, all 6 rifle shots showed within 40 ms of the press.
-
-# Measuring what players feel
-
-By this point the nightly co-op simulator
-([PR 366](https://github.com/cmorterud/bellum-magnum/pull/366)) was running: a
-real room on the Worker's timer with four real clients over lagged, jittery
-links at 40, 90, 140 and 220 ms round trips, played by bot pilots.
-[PR 446](https://github.com/cmorterud/bellum-magnum/pull/446) made it measure
-the players' screens: eased corrections, snaps, pulls back against the
-direction of travel, and frames where the world stood still waiting for a
-snapshot.
-
-The first run found a bug in the simulator. Pilots sent moves the room refuses,
-and every refused input became a correction of 20 to 120 cm. After that fix,
-own-soldier corrections went from 13–17 per run down to 0–2, which showed the
-real prediction was better than it had looked. It also found one real bug: at
-round trips over 140 ms, the 2 m teleport check fired on 29% of frames and
-turned eased landings into snaps.
-
-# Drops and jumps
-
-The page stopped predicting during a hop or a fall and drew the server's copy,
-about 95 ms behind, which pulled the soldier back 0.3 to 1.5 m and threw them
-forward on landing.
-[PR 450](https://github.com/cmorterud/bellum-magnum/pull/450) shared the hop
-and fall code with the page. For the 220 ms player, pulls back went from 28.5
-to 1 a minute.
-
-A jump press still stood the soldier still for a round trip, because only the
-server knew whether it would be a climb or a hop.
-[PR 469](https://github.com/cmorterud/bellum-magnum/pull/469) shared the climb
-planner too, so the page starts the jump at the press. At 140 ms, pulls back
-went from 2.5 a minute to none.
-
-# Late snapshots
-
-The playout clock stopped hard at the newest snapshot. A snapshot later than
-the jitter budget froze every other soldier, 5 to 12 times a minute. Fort
-Vaux, where the room never stalls, had the same rate, so this was the network.
-[PR 453](https://github.com/cmorterud/bellum-magnum/pull/453) lets the clock
-run up to 66 ms past the newest snapshot and carries other soldiers on along
-their last motion. The late snapshot picks them up from where they were drawn.
-
-| Night raid, 90 s, 4 players | Before | After |
+| | Before | After |
 |---|---|---|
-| World standing still per minute | 7.3–12 | 2.7–3.3 |
-| Visible jumps of other soldiers | 1,211–2,379 | 339–374 |
-| Jump size, p95 | 37–44 cm | 16 cm |
+| World standing still, per minute | 7.3–12 | 2.7–3.3 |
+| Visible jumps | 1,211–2,379 | 339–374 |
 
-# 30 snapshots a second
+Two smaller fixes sit alongside this. Server slowdowns, mostly from bots re-planning routes after craters, looked like network trouble, so I made them cheaper ([PR 240](https://github.com/cmorterud/bellum-magnum/pull/240), [PR 301](https://github.com/cmorterud/bellum-magnum/pull/301), [PR 317](https://github.com/cmorterud/bellum-magnum/pull/317)). And [PR 316](https://github.com/cmorterud/bellum-magnum/pull/316) fixed animation that ran at half speed between snapshots. Tanks were creeping 5 mm a frame, then jumping 42 mm.
 
-[PR 455](https://github.com/cmorterud/bellum-magnum/pull/455) doubled the
-snapshot rate from 15 to 30 a second. Other soldiers' playout delay went from
-89–102 ms to 60–73 ms at p50. Bandwidth roughly doubled, to about 170 KB/s per
-player on Spring Offensive after compression.
+# 4. Shots landed behind the target
 
-The input delay barely moved, because most of it was a queue in the room.
-Folding only started at more than two waiting inputs, so on a steady link one
-input always sat a full tick.
-[PR 470](https://github.com/cmorterud/bellum-magnum/pull/470) folds a backlog
-that stays at two or more for half a second.
+**Felt:** you aim at a running bot, fire, and miss.
 
-| Input to confirm, p50 | 40 ms | 90 ms | 140 ms | 220 ms |
-|---|---|---|---|---|
-| Fort Vaux, before | 105 | 159 | 181 | 279 |
-| Fort Vaux, after | 72 | 127 | 181 | 250 |
+**Wrong:** you see the battle 100 to 250 ms in the past, but the server judged your shot against the present.
 
-# When the pipe is the problem
+**Fix** ([PR 241](https://github.com/cmorterud/bellum-magnum/pull/241)): the server judges your shot against where targets stood on your screen. [PR 447](https://github.com/cmorterud/bellum-magnum/pull/447) did the same for bayonets. [PR 316](https://github.com/cmorterud/bellum-magnum/pull/316) also shows your own muzzle flash and recoil the moment you pull the trigger, instead of a quarter second later.
 
-Bandwidth came up three times.
+# 5. A live room turned to 2 to 3 seconds of lag
 
-[PR 154](https://github.com/cmorterud/bellum-magnum/pull/154), before launch,
-moved each player's own inventory and HUD into their own packet and out of the
-shared one. A replay of the same 8-minute round went from 235 MB to 52 MB of
-JSON per seat.
+**Felt:** everything delayed by seconds.
 
-[PRs 267 and 268](https://github.com/cmorterud/bellum-magnum/pull/268) came
-from a live profile. They encoded crater cells as runs and sent soldier cards
-and resting weapons only when they changed: 630 to 280 KB/s raw per player at
-32 a side.
+**Wrong:** at 32 a side with 30 snapshots a second, each player was sent about **550 KB/s**. Home connections couldn't keep up, so snapshots queued, each one already stale.
 
-The third time was in a live room. After the move to 30 Hz, a 32-a-side match
-ran about 550 KB/s out per player, sockets queued up to 500 KB, and players saw
-2 to 3 seconds of round trip. Three changes followed on the same night:
+**Fix**, the same night:
 
-1. [PR 487](https://github.com/cmorterud/bellum-magnum/pull/487) cut co-op to
-   16 a side and kept 30 Hz.
-2. [PR 498](https://github.com/cmorterud/bellum-magnum/pull/498) stopped
-   queuing snapshots for a player whose socket holds more than 48 KB. That
-   player skips ticks, and the first snapshot after the buffer drains carries
-   everything they missed. Everyone else keeps 30 Hz.
-3. [PR 499](https://github.com/cmorterud/bellum-magnum/pull/499) sent only
-   fields that changed since the last snapshot. Most of a soldier's fields,
-   such as timers and poses, stay the same from tick to tick. At 32 a side, a
-   snapshot went from 20.0 KB to 8.2 KB raw, and from 5.5 to 2.8 KB compressed.
+1. [PR 487](https://github.com/cmorterud/bellum-magnum/pull/487) cut co-op to 16 a side for now.
+2. [PR 498](https://github.com/cmorterud/bellum-magnum/pull/498) stopped sending to a player whose connection is backed up. They skip a few snapshots and then catch up. Everyone else is unaffected.
+3. [PR 499](https://github.com/cmorterud/bellum-magnum/pull/499) sent only what changed since the last snapshot. A 32-a-side snapshot fell from 20.0 KB to **8.2 KB**.
 
-A live 16-a-side room on the new encoding then ran 145 to 265 KB/s per player
-with send buffers at zero, and
-[PR 504](https://github.com/cmorterud/bellum-magnum/pull/504) went back to 32 a
-side. There is no live 32-a-side reading on deltas yet. The measured 8.2 KB
-snapshot works out to about 250 KB/s at 30 Hz.
+A live 16-a-side room then ran 145 to 265 KB/s per player, and [PR 504](https://github.com/cmorterud/bellum-magnum/pull/504) restored 32 a side. There is no live 32-a-side reading yet. The 8.2 KB snapshot works out to about 250 KB/s.
 
 # What held up
 
-- **Measure the screen, not only the server.** The room looked healthy while
-  players saw freezes. The felt-lag counters in the simulator found the drop,
-  jump and landing problems that tick timings never would.
-- **Share the simulation code with the client.** Most rubber banding came from
-  the page and the room computing a step differently. Sharing the walk, hop,
-  fall and climb functions removed whole classes of correction.
-- **Predict only what the server is sure to accept.** Shots and thrusts show
-  at the press only when the server will take them. Everything else waits.
-- **A server stall is a network problem to the player.** Every tick spike
-  widened every player's jitter buffer.
-- **Drop stale data instead of queuing it.** A snapshot that is a second old
-  is worth nothing. Skipping it costs far less than delivering it.
+* **Measure what the screen shows, not only the server.** The server looked healthy while players saw freezes.
+* **Share code between the page and the server.** Most rubber banding was two copies of the same math disagreeing.
+* **Drop stale data instead of queuing it.** A snapshot a second old is worth nothing.
 
-The full architecture, with figures, is in
-[Real-time co-op in one Durable Object per room](https://bellummagnum.com/engineering/co-op/).
-Play at [bellummagnum.com](https://bellummagnum.com).
+The engineer's version, with the code and every measurement, is [Real-time co-op in one Durable Object per room](https://bellummagnum.com/engineering/co-op/). To play, go to [bellummagnum.com](https://bellummagnum.com).
