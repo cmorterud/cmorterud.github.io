@@ -1,0 +1,123 @@
+---
+// Input delay before and after bellum-magnum PR 470, from the table in that
+// pull request (also in the co-op lag post). Every value is labelled, so the
+// chart needs no axis or tooltip.
+const rows = [
+  { rtt: 40, before: 105, after: 72 },
+  { rtt: 90, before: 159, after: 127 },
+  { rtt: 140, before: 181, after: 181 },
+  { rtt: 220, before: 279, after: 250 },
+];
+const max = 279;
+const width = (v: number) => `calc((100% - 3.5rem) * ${(v / max).toFixed(4)})`;
+---
+<figure class="chart">
+  <p class="title">Bellum Magnum co-op: input to server confirmation, median ms</p>
+  <p class="key" aria-hidden="true">
+    <span><i class="before"></i>Before</span>
+    <span><i class="after"></i>After</span>
+  </p>
+  <dl>
+    {rows.map((r) => (
+      <div class="group">
+        <dt>{r.rtt} ms <span>ping</span></dt>
+        <dd><i class="before" style={{ width: width(r.before) }}></i><span class="sr">Before: </span>{r.before}</dd>
+        <dd><i class="after" style={{ width: width(r.after) }}></i><span class="sr">After: </span><b>{r.after}</b></dd>
+      </div>
+    ))}
+  </dl>
+  <figcaption>
+    Simulated four-player match on Fort Vaux, before and after{' '}
+    <a href="https://github.com/cmorterud/bellum-magnum/pull/470">PR 470</a>.{' '}
+    <a href="/writing/bellum-magnum-co-op-lag/">How the lag was cut</a>
+  </figcaption>
+</figure>
+
+<style>
+  .chart {
+    margin: 1rem 0 0;
+  }
+  .title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--fg-strong);
+  }
+  .key {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0.25rem 0 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .key i {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .group {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 2px;
+    align-items: center;
+  }
+  dt {
+    grid-row: span 2;
+    font-size: 0.9rem;
+    color: var(--fg);
+  }
+  dt span {
+    color: var(--muted);
+  }
+  dd {
+    grid-column: 2;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.15rem;
+    color: var(--muted);
+  }
+  dd b {
+    font-weight: 600;
+    color: var(--fg-strong);
+  }
+  dd i {
+    flex: none;
+    height: 0.85rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .before {
+    background: #8a8d94;
+  }
+  .after {
+    background: var(--accent);
+  }
+  :global([data-theme='dark']) .before {
+    background: #6b6e75;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  figcaption {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+</style>

@@ -101,6 +101,8 @@ export function gameSchema(g: {
   source: string;
   genre: string[];
   screenshots: string[];
+  /** schema.org GamePlayMode values. */
+  playMode?: string[];
 }) {
   return {
     '@type': ['VideoGame', 'SoftwareApplication'],
@@ -114,7 +116,7 @@ export function gameSchema(g: {
     gamePlatform: 'Web browser',
     operatingSystem: 'Web browser',
     applicationCategory: 'GameApplication',
-    playMode: 'SinglePlayer',
+    playMode: g.playMode ?? ['SinglePlayer'],
     isAccessibleForFree: true,
     license: 'https://www.gnu.org/licenses/gpl-3.0.html',
     image: absolute(ogImagePath(g.page.replace(/^\/|\/$/g, ''))),

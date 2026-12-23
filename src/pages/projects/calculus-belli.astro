@@ -2,18 +2,21 @@
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import Gallery from '../../components/Gallery.astro';
+import LayerStack from '../../components/LayerStack.astro';
+import Pipeline from '../../components/Pipeline.astro';
 import { SITE, getListedPosts, personSchema, gameSchema, breadcrumbs } from '../../lib/site';
 
 const page = '/projects/calculus-belli/';
 const media = '/assets/projects/calculus-belli';
+const repo = 'https://github.com/cmorterud/calculus-belli';
 const posts = (await getListedPosts()).filter((p) => p.data.series === 'sim-engine');
 const description =
-  'A free real-time strategy game in the browser by Cody Morterud. 96 units and structures, a deterministic Rust engine tested to 5,000 units, written by AI agents.';
+  'A free real-time strategy game in the browser by Cody Morterud. 104 units and structures, a deterministic Rust engine tested to 5,000 units, written by AI agents.';
 const shots = [
-  { src: `${media}/battle-at-the-pass.jpg`, alt: 'Tanks storm a land bridge into heavy walkers under their shields', width: 960, height: 600 },
-  { src: `${media}/coastal-assault.jpg`, alt: 'Hovercraft run up a beach while cruisers shell the shore', width: 960, height: 600 },
-  { src: `${media}/fleet-against-air.jpg`, alt: 'Fighters and gunships over a fleet', width: 960, height: 600 },
-  { src: `${media}/strategic-strike.jpg`, alt: 'A strategic missile strikes a shielded base in the hills', width: 960, height: 600 },
+  { src: `${media}/battle-at-the-pass.jpg`, alt: 'Red tanks trade fire with a line of blue walkers, each inside its own small shield', caption: '70 medium tanks charge eight Heavy Walkers across the land bridge on Twin Passes.', width: 1280, height: 800 },
+  { src: `${media}/coastal-assault.jpg`, alt: 'Two rows of blue hovercraft reach a green island, trailing wakes', caption: '14 assault hovercraft land on an islet on Scattered Isles, on their way to a shore battery.', width: 1280, height: 800 },
+  { src: `${media}/fleet-against-air.jpg`, alt: 'Red warships inside layered shields as shot-down aircraft trail smoke outside', caption: 'A battleship, a battlecruiser and 18 escorts under attack from 20 heavy gunships.', width: 1280, height: 800 },
+  { src: `${media}/strategic-strike.jpg`, alt: 'An orange fireball and a column of smoke over a grassy hill', caption: 'A strategic missile hits a shielded base on Highland.', width: 1280, height: 800 },
 ];
 const jsonLd = [
   gameSchema({
@@ -21,12 +24,24 @@ const jsonLd = [
     name: 'Calculus Belli',
     description: 'A free real-time strategy game that runs in the browser: build an economy, out-produce your opponent across land, sea and air, and destroy their commander.',
     url: SITE.calculusBelli,
-    source: 'https://github.com/cmorterud/calculus-belli',
+    source: repo,
     genre: ['Real-time strategy', 'Strategy'],
     screenshots: [`${media}/torpedo-swarm.jpg`, ...shots.map((s) => s.src)],
   }),
   personSchema,
   breadcrumbs('Calculus Belli', page),
+];
+const layers = [
+  [
+    { title: 'Game', path: 'src/', note: 'wgpu rendering, egui menus, sound, online play' },
+    { title: 'Balance tools', path: 'crates/sim-balance/', note: 'Prices units by formula, then fights every pair at equal cost' },
+  ],
+  [{ title: 'Simulation', path: 'crates/sim-core/', note: 'Fixed-point math, flow-field path finding, shell arcs, AI, replays', core: true }],
+];
+const determinism = [
+  { title: 'Run three seeded scenarios', note: '1,000 units for 1,000 ticks, 5,000 units for 10,000 ticks, and a full AI against AI match' },
+  { title: 'Write 64-bit checksums', note: 'On Linux x64, Linux ARM, macOS ARM, Windows x64 and WebAssembly' },
+  { title: 'Compare them', note: 'One checksum that differs on one platform fails the pull request' },
 ];
 ---
 <Base title="Calculus Belli: a real-time strategy game in the browser" description={description} og="projects/calculus-belli" jsonLd={jsonLd}>
@@ -37,14 +52,46 @@ const jsonLd = [
       <p class="lede">Real-time strategy game in the browser. I write the spec and playtest it; AI coding agents write the code.</p>
       <div class="actions">
         <a class="button primary" href={SITE.calculusBelli}>Play at calculusbelli.com ↗</a>
-        <a class="button" href="https://github.com/cmorterud/calculus-belli">Source</a>
+        <a class="button" href={repo}>Source</a>
       </div>
     </header>
 
     <Gallery
-      video={{ src: `${media}/torpedo-swarm.mp4`, poster: `${media}/torpedo-swarm.jpg`, label: 'Torpedo bombers fan out over the islands and attack an escorted fleet', width: 960, height: 600 }}
-      shots={shots}
+      video={{ src: `${media}/torpedo-swarm.mp4`, poster: `${media}/torpedo-swarm.jpg`, label: '420 torpedo bombers attack a fleet of 20 ships on the Scattered Isles map. Staged and filmed by the game engine.', width: 960, height: 600 }}
     />
+
+    <section class="section" id="architecture">
+      <div class="section-head"><h2>How it is built</h2></div>
+      <div class="two">
+        <div>
+          <h3>Crates</h3>
+          <LayerStack
+            label="Calculus Belli's crates"
+            rows={layers}
+            caption="sim-core can't reach the graphics, window or audio crates. Clippy bans HashMap, HashSet, Instant and SystemTime in it: random iteration order or a clock would break replays."
+          />
+          <p class="note">
+            <a href={`${repo}/blob/main/SPECIFICATION.md`}>Engine spec</a>{' · '}
+            <a href={`${repo}/blob/main/clippy.toml`}>Lint rules</a>{' · '}
+            <a href={`${repo}/blob/main/docs/how-balance-works.md`}>Balance model</a>
+          </p>
+        </div>
+        <div>
+          <h3>Same result on every platform</h3>
+          <Pipeline steps={determinism} />
+          <p class="note">
+            <a href={`${repo}/actions/workflows/ci.yml`}>CI runs</a>{' · '}
+            <a href={`${repo}/blob/main/scripts/compare_determinism.py`}>Comparison script</a>{' · '}
+            <a href="https://calculusbelli.com/?watch&map=highland&seed=223&view=all">Replay a match from its seed</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Screenshots</h2></div>
+      <Gallery shots={shots} />
+    </section>
 
     <div class="layout section">
       <div>
@@ -75,11 +122,12 @@ const jsonLd = [
       <aside class="facts panel" aria-label="Project facts">
         <table class="spec">
           <tbody>
-            <tr><th scope="row">Units</th><td>96 units and structures, land, sea and air</td></tr>
+            <tr><th scope="row">Units</th><td>104 units and structures, land, sea and air</td></tr>
             <tr><th scope="row">Scale</th><td>Tested to 5,000 units and 2,000 shells</td></tr>
-            <tr><th scope="row">Simulation</th><td>Deterministic, fixed-point; same result on Linux, Windows and macOS</td></tr>
-            <tr><th scope="row">Code</th><td>About 62,000 lines of Rust, 1,131 tests</td></tr>
-            <tr><th scope="row">Maps</th><td>5, plus a generator</td></tr>
+            <tr><th scope="row">Simulation</th><td>Deterministic, fixed-point; same result on Linux, Windows, macOS and WebAssembly</td></tr>
+            <tr><th scope="row">Code</th><td>About 115,000 lines, mostly Rust</td></tr>
+            <tr><th scope="row">Tests</th><td>1,500+, with 81% line coverage</td></tr>
+            <tr><th scope="row">Maps</th><td>8, plus a generator</td></tr>
             <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
             <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
             <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
@@ -97,6 +145,22 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.75rem;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 3.5rem;
+    align-items: start;
+    padding-top: 0.75rem;
+  }
+  .two h3 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .note {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
   }
   .layout {
     display: grid;
@@ -125,6 +189,7 @@ const jsonLd = [
     width: 7.5rem;
   }
   @media (max-width: 960px) {
+    .two,
     .layout {
       grid-template-columns: 1fr;
     }
