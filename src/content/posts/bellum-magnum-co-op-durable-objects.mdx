@@ -9,7 +9,7 @@ import CoopFlow from '../../components/CoopFlow.astro';
 
 **In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. For co-op, the battle runs on a server instead of in your page. Three problems took the most work: shots that landed behind the target, a bug that kicked players out in a loop, and keeping the game and the server on one version.
 
-A **tick** is one step of the simulation. The server runs 30 of them a second. Since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667) (December 22), players, rounds and grenades step 60 times a second. The numbers below were measured at 30. A **snapshot** is the server's picture of the battle, sent to each player after a tick.
+A **tick** is one step of the simulation, and the server used to run 30 of them a second. Since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667) (December 22), players, rounds and grenades step 60 times a second. Bots, vehicles and guns still step 30. Numbers below say which rate they were measured at. A **snapshot** is the server's picture of the battle, sent to each player after a tick.
 
 # How co-op works
 
@@ -39,7 +39,7 @@ I chose this over letting your browser report its own hits. Rounds here are real
 
 **What players felt.** Two players on Spring Offensive at 32 a side dropped and rejoined about every 11 seconds, starting 77 seconds in.
 
-**What was wrong.** The server looked healthy: 30 ticks a second, nothing late. The players' own recordings showed a loop:
+**What was wrong.** The server looked healthy: 30 steps a second (the rate then), nothing late. The players' own recordings showed a loop:
 
 1. A player rejoins, and the server sends the round's whole destruction history. By then it was **4.6 MB**.
 2. The page spends seconds parsing it. New snapshots pile up behind.
