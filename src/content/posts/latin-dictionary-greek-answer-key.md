@@ -1,6 +1,7 @@
 ---
 title: "Checking a Latin Dictionary Against the Greek New Testament"
 date: 2026-12-23T17:00:00-05:00
+series: verba
 description: "Verba's word popups were built on a Classical Latin dictionary, so Christian Latin came out wrong. I used the Greek New Testament as an answer key to find the mistakes."
 ---
 **In short:** [Verba](https://verbalatin.org/) is a Latin reader that explains any word you tap. Its dictionary was written for Classical Latin, so it misread Christian and medieval Latin. The New Testament was translated from Greek, so I used the Greek as an answer key. A trial of 300 words cost $0.75 and found real mistakes.

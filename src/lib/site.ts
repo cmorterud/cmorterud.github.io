@@ -5,13 +5,14 @@ export const SITE = {
   name: 'Cody Morterud',
   title: 'Cody Morterud',
   description:
-    'Cody Morterud, software engineer. Writing on distributed systems, parallel computing and testing, and two browser games: Calculus Belli and Bellum Magnum.',
+    'Cody Morterud, software engineer. Writing on distributed systems, parallel computing and testing, and my projects: Calculus Belli, Bellum Magnum and Verba.',
   github: 'https://github.com/cmorterud',
   linkedin: 'https://www.linkedin.com/in/codymorterud/',
   email: 'me@codymorterud.com',
   goatcounter: 'https://cmorterud-website.goatcounter.com/count',
   calculusBelli: 'https://calculusbelli.com/',
   bellumMagnum: 'https://bellummagnum.com/',
+  verba: 'https://verbalatin.org/',
 } as const;
 
 export const SERIES = {
@@ -23,6 +24,10 @@ export const SERIES = {
   'bellum-magnum': {
     title: 'Building Bellum Magnum',
     summary: 'Co-op networking for a 64-a-side WW1 shooter in the browser, on Cloudflare Durable Objects.',
+  },
+  verba: {
+    title: 'Building Verba',
+    summary: 'A free Latin dictionary and Vulgate reader built from OCR of public domain books.',
   },
   systems: {
     title: 'Systems from first principles',

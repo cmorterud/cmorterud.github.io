@@ -1,6 +1,7 @@
 ---
 title: "Two weeks of cutting lag and jitter from Bellum Magnum's co-op"
 date: 2026-12-13T17:00:00-05:00
+updated: 2026-12-23T12:00:00-05:00
 description: "The series of changes that made Bellum Magnum's browser co-op feel local: input queue folding, a jitter buffer, eased prediction, shots at the trigger, server rewind, 30 Hz snapshots and delta encoding, with before and after numbers from each pull request."
 series: bellum-magnum
 ---

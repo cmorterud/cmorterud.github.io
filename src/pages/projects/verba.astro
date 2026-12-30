@@ -1,0 +1,189 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import Pipeline from '../../components/Pipeline.astro';
+import { SITE, getListedPosts, personSchema, breadcrumbs, absolute, ogImagePath } from '../../lib/site';
+
+const page = '/projects/verba/';
+const media = '/assets/images/verba';
+const repo = 'https://github.com/cmorterud/verba';
+const posts = (await getListedPosts()).filter((p) => p.data.series === 'verba').reverse();
+const description =
+  'Verba, a free Latin dictionary and reader by Cody Morterud. Look up any form, and tap any word in the Vulgate, Augustine or Aquinas for its meaning and form.';
+const shots = [
+  { src: `${media}/verba-word-popup.png`, alt: 'A Verba word popup for "veritatem": noun, feminine, 3rd declension, accusative singular, from veritas', caption: 'Tapping veritatem: its form, its dictionary entry and a link to the scanned page.', width: 762, height: 892 },
+  { src: `${media}/verba-sentence-breakdown.png`, alt: "Verba's sentence breakdown of a sentence from Aquinas, with the main clause and a relative clause colored by subject, verb and object", caption: 'Step 2 of a sentence breakdown from the Summa contra Gentiles.', width: 1672, height: 1714 },
+  { src: `${media}/verba-two-scans-compared.jpg`, alt: "The same page of Augustine's Confessions in an 1837 and an 1886 printing, side by side", caption: 'Two printings of the same Confessions page. The OCR of each is compared word by word.', width: 920, height: 1449 },
+];
+const steps = [
+  { title: 'Scan', note: 'A public domain printed edition, named on the site' },
+  { title: 'OCR', note: 'Tesseract with a model fine-tuned on Latin ligatures: character error 2.58% → 1.60%' },
+  { title: 'Second scan', note: 'Another copy is read and compared word by word; about 94% match before review' },
+  { title: 'Fix and log', note: 'Each correction is settled against the page image and logged per word' },
+  { title: 'Build', note: 'One static page per chapter, book, question and common word' },
+];
+const texts = [
+  { name: 'Vulgate', edition: 'Hetzenauer, Pustet, 1914', checked: 'Word by word against a second scan' },
+  { name: 'Confessions', edition: 'Tauchnitz, Leipzig, 1837', checked: 'Against the page images' },
+  { name: 'Prayers (13)', edition: 'A Manual of Prayers, New York, 1896', checked: 'Against the page images and a second book' },
+  { name: 'Summa Theologiae', edition: 'Leonine edition, tomes IV–XII', checked: 'Not yet word by word' },
+  { name: 'Summa contra Gentiles', edition: 'Leonine edition, tomes XIII–XV', checked: 'Not yet word by word' },
+];
+const jsonLd = [
+  {
+    '@type': 'WebApplication',
+    '@id': `${absolute(page)}#app`,
+    name: 'Verba',
+    description: 'A free Latin dictionary and reader: look up any Latin word in any form, and read the Vulgate, Augustine and Aquinas with tap-to-translate.',
+    url: SITE.verba,
+    sameAs: [SITE.verba, repo],
+    mainEntityOfPage: absolute(page),
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web browser',
+    inLanguage: ['la', 'en'],
+    isAccessibleForFree: true,
+    license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+    image: absolute(ogImagePath('projects/verba')),
+    screenshot: shots.map((s) => absolute(s.src)),
+    author: { '@id': personSchema['@id'] },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: SITE.verba },
+  },
+  personSchema,
+  breadcrumbs('Verba', page),
+];
+---
+<Base title="Verba: a free Latin dictionary and reader" description={description} og="projects/verba" jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
+      <h1>Verba</h1>
+      <p class="lede">Latin dictionary and reader. Type any form, or tap a word in the Vulgate, Augustine or Aquinas for its meaning, its form and the scanned page it came from.</p>
+      <div class="actions">
+        <a class="button primary" href={SITE.verba}>Open verbalatin.org ↗</a>
+        <a class="button" href={repo}>Source</a>
+      </div>
+    </header>
+
+    <div class="pics">
+      {shots.map((s) => (
+        <figure>
+          <img src={s.src} alt={s.alt} width={s.width} height={s.height} decoding="async" />
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="layout section">
+      <div>
+        <section>
+          <h2 class="h">How a text is made</h2>
+          <Pipeline steps={steps} />
+          <p class="note">
+            <a href={`${repo}/blob/main/PROVENANCE.md`}>Provenance</a>{' · '}
+            <a href="https://verbalatin.org/public-domain/">Public domain proof</a>{' · '}
+            <a href="https://verbalatin.org/bible/ps/22/">Psalm 22 in the reader</a>
+          </p>
+        </section>
+        <section class="section">
+          <h2 class="h">Texts</h2>
+          <table class="spec">
+            <thead><tr><th scope="col">Text</th><th scope="col">Printed edition</th><th scope="col">Checked</th></tr></thead>
+            <tbody>
+              {texts.map((t) => <tr><th scope="row">{t.name}</th><td>{t.edition}</td><td>{t.checked}</td></tr>)}
+            </tbody>
+          </table>
+        </section>
+        <section class="section" id="writing">
+          <h2 class="h">Writing</h2>
+          <PostList posts={posts} />
+        </section>
+      </div>
+
+      <aside class="facts panel" aria-label="Project facts">
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Dictionary</th><td>Whitaker's WORDS, any inflected form</td></tr>
+            <tr><th scope="row">Vulgate coverage</th><td>96.9% of words recognized; nearly all the rest are names</td></tr>
+            <tr><th scope="row">Pages</th><td>About 11,600 static pages</td></tr>
+            <tr><th scope="row">Tests</th><td>A popup check on all ~105,000 word forms; the built site in Chrome, Firefox and WebKit</td></tr>
+            <tr><th scope="row">Server</th><td>None; runs in the browser</td></tr>
+            <tr><th scope="row">Code</th><td>JavaScript, Python, Tesseract</td></tr>
+            <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .pics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+    align-items: start;
+  }
+  .pics figure {
+    margin: 0;
+  }
+  .pics img {
+    width: 100%;
+    height: auto;
+    max-height: 30rem;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    display: block;
+  }
+  figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .h {
+    font-size: 1.1rem;
+    margin: 0 0 0.75rem;
+  }
+  .note {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .facts {
+    position: sticky;
+    top: 2rem;
+    overflow: hidden;
+  }
+  .facts .spec th {
+    width: 7.5rem;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      position: static;
+      order: -1;
+    }
+  }
+  @media (max-width: 600px) {
+    .pics {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
