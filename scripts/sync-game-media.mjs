@@ -5,8 +5,6 @@
 // (right type, right size in pixels). Otherwise the committed copy stays, and the build
 // carries on. This script never fails the build.
 //
-// The four Bellum Magnum stills (zero-hour, verdun, gallipoli, spring-offensive) have no
-// matching file in the game repo and are not synced.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -24,6 +22,10 @@ const groups = [
   [still('calculus-belli', 'docs/media/strategic_strike.jpg', 'calculus-belli/strategic-strike.jpg', 1280, 800)],
   // Filmed at 2560x1600 in the game repo; the page shows it at 1280x800.
   [{ ...still('calculus-belli', 'docs/media/torpedo_swarm.jpg', 'calculus-belli/torpedo-swarm.jpg', 1280, 800), resizeFrom: [2560, 1600] }],
+  // The four Bellum Magnum stills, filmed with the game's clips (docs/media/site in its repo).
+  ...[['zero-hour'], ['spring-offensive'], ['verdun'], ['gallipoli']].map(([n]) => [
+    still('bellum-magnum', `docs/media/site/${n}.jpg`, `bellum-magnum/${n}.jpg`, 1280, 800),
+  ]),
   // The Bellum Magnum barrage: the game's own "gameplay" clip and its poster.
   [
     still('bellum-magnum', 'public/clips/gameplay.jpg', 'bellum-magnum/barrage.jpg', 960, 540),
