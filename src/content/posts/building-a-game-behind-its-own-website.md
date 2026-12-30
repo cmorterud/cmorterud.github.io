@@ -9,7 +9,7 @@ series: bellum-magnum
 
 # The problem
 
-Press Play and a browser game has work to do. It draws textures, compiles shaders (small programs for the graphics card) and lays out the map. On a slow machine that is a wait of several seconds.
+When you press Play, a browser game has work to do. It draws textures, compiles shaders (small programs for the graphics card) and lays out the map. On a slow machine that is a wait of several seconds.
 
 Meanwhile, the visitor is sitting on a web page, reading. That time is free. The idea was to use it.
 
@@ -27,11 +27,11 @@ Three rules keep it polite:
 
 Weak computers skip it. A phone, a machine with fewer than 4 cores, under 4 GB of memory, or a connection set to save data waits for Play and loads the battle the usual way.
 
-# Don't freeze the page you are reading
+# Keeping the page smooth while you read
 
 The hidden battle must not make the website stutter. Two things do the work.
 
-**Small slices.** The battle's build is written as a list of small steps. While it runs behind a page someone reads, each slice is capped at 10 ms and runs only in moments the browser has to spare. Once you press Play the cap goes away and the rest runs at full speed. [PR 1210](https://github.com/cmorterud/bellum-magnum/pull/1210) cut the remaining long jobs into steps like that.
+**Small slices.** The battle's build is a list of small steps, so it can stop between any two. While it runs behind a page someone reads, each slice is capped at 10 ms and runs only in moments the browser has to spare. Once you press Play the cap goes away and the rest runs at full speed. [PR 1210](https://github.com/cmorterud/bellum-magnum/pull/1210) cut the remaining long jobs into steps like that.
 
 **Four shaders at a time.** A graphics driver only finishes a shader when it is first used to draw. Drawing all of them in one frame held the website up for **1.5 seconds** on a computer's first visit. Now four join in per frame. In a test with software drawing, the longest pause fell from **5.2 seconds** to about **0.3 to 0.5 seconds**. That test ran in a container, not on a player's computer.
 
@@ -49,7 +49,7 @@ It is not a win at every point. Press Play too early and the hidden battle is ha
 
 These timings are from before the shaders were split into groups of four. I have not re-measured them since.
 
-# The part that matters more: it must never break Play
+# The rule that matters most: Play must never break
 
 A head start is only worth having if it cannot cost you the game. So the rule I wrote down is: **whatever happens to the hidden battle, Play still opens one.**
 
@@ -65,8 +65,8 @@ Releases keep the previous release's files for a day. A tab left open longer ask
 
 # What I would take from this
 
-* Time a reader spends reading is free compute, but only if the work gives way the moment the reader needs the page.
-* Write the fallback first. The fast path can be as clever as you like if the slow path stays simple and always works.
-* A pause in a graphics driver is not under your control. Measure it, then split it into pieces you can pace.
+* Background work must stop the moment the reader needs the page. Otherwise the head start costs more than it saves.
+* Keep the old slow path working and simple. The fast path can then fail without anyone noticing.
+* A graphics driver's pause is not yours to control. Measure it, then split the work so each piece is short.
 
-[Bellum Magnum is free to play in the browser](https://bellummagnum.com).
+You can try it at [bellummagnum.com](https://bellummagnum.com): pick a map, read for a few seconds, then press Play.
