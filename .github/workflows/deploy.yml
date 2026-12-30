@@ -5,6 +5,9 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+  # Weekly, so new game pictures reach the site without a website change.
+  schedule:
+    - cron: '17 9 * * 1'
 
 permissions:
   contents: read
@@ -25,6 +28,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Pulls the newest game pictures; keeps the committed copy if anything looks wrong.
+      - run: node scripts/sync-game-media.mjs
       # Builds the site, then checks every old Jekyll URL still resolves.
       - run: npm run build
         env:
