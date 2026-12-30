@@ -12,6 +12,7 @@ export const SITE = {
   goatcounter: 'https://cmorterud-website.goatcounter.com/count',
   calculusBelli: 'https://calculusbelli.com/',
   bellumMagnum: 'https://bellummagnum.com/',
+  verba: 'https://verbalatin.org/',
 } as const;
 
 export const SERIES = {

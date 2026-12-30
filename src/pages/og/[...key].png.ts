@@ -13,6 +13,10 @@ export async function getStaticPaths() {
       params: { key: 'projects/bellum-magnum' },
       props: { kicker: 'Browser game', title: 'Bellum Magnum', meta: 'WW1 trench shooter · bellummagnum.com', image: 'assets/projects/bellum-magnum/verdun.jpg' },
     },
+    {
+      params: { key: 'projects/verba' },
+      props: { kicker: 'Latin dictionary', title: 'Verba', meta: 'Dictionary and reader · verbalatin.org', image: 'assets/images/verba/verba-word-popup.png' },
+    },
   ];
   for (const p of posts) {
     const kicker = p.data.series ? `Writing · ${SERIES[p.data.series].title}` : isArchived(p) ? 'Writing · Archive' : 'Writing';

@@ -8,7 +8,7 @@ const LISTINGS = new Set(['/', '/writing/']);
  * Hand-rolled so it stays at /sitemap.xml (the URL robots.txt and Search Console use).
  * Redirect pages for old URLs are deliberately left out.
  */
-const PAGES = ['/', '/writing/', '/projects/', '/projects/calculus-belli/', '/projects/bellum-magnum/', '/now/', '/about/', '/archive/', '/books/'];
+const PAGES = ['/', '/writing/', '/projects/', '/projects/calculus-belli/', '/projects/bellum-magnum/', '/projects/verba/', '/now/', '/about/', '/archive/', '/books/'];
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
