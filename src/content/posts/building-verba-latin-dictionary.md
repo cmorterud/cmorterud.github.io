@@ -1,6 +1,8 @@
 ---
 title: "Building a Latin Dictionary from OCR of Printed Books"
 date: 2026-12-19T10:20:00-05:00
+updated: 2026-12-22T12:00:00-05:00
+series: verba
 description: "How I built Verba, a free Latin dictionary and Vulgate reader, from OCR of public domain scans: fine-tuning Tesseract, cross-checking two copies, and static pages."
 ---
 **In short:** I built [Verba](https://verbalatin.org/), a free Latin dictionary and reader. Its texts come from OCR (software that reads printed pages) of public domain scans, and I checked every word against two scans of the same book.

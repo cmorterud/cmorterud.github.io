@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import { SERIES, type SeriesKey, getListedPosts, isArchived } from '../../lib/site';
+import { SERIES, type SeriesKey, SITE, getListedPosts, isArchived, postPath, absolute, personSchema } from '../../lib/site';
 
 const posts = await getListedPosts();
 const current = posts.filter((p) => !isArchived(p));
@@ -13,8 +13,24 @@ const groups = keys.map((key) => ({
 }));
 const other = current.filter((p) => !p.data.series);
 const archivedCount = posts.filter(isArchived).length;
+const jsonLd = [
+  {
+    '@type': 'Blog',
+    '@id': `${SITE.url}/writing/#blog`,
+    url: absolute('/writing/'),
+    name: `Writing by ${SITE.name}`,
+    author: { '@id': personSchema['@id'] },
+    blogPost: current.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.data.title,
+      url: absolute(postPath(p)),
+      datePublished: p.data.date.toISOString(),
+    })),
+  },
+  personSchema,
+];
 ---
-<Base title="Writing" description="Writing by Cody Morterud: building a real-time strategy engine with AI agents, co-op netcode for a WW1 browser shooter, and systems from first principles.">
+<Base title="Writing" description="Writing by Cody Morterud: a real-time strategy engine built with AI agents, co-op netcode for a WW1 browser shooter, a Latin dictionary from OCR, and systems." jsonLd={jsonLd}>
   <div class="wrap">
     <header class="page-head">
       <h1>Writing</h1>

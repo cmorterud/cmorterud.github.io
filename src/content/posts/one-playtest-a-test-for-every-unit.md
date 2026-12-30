@@ -1,7 +1,8 @@
 ---
 title: "One Playtest, a Test for Every Unit"
 date: 2026-11-23T09:00:00-05:00
-description: "A playtest of sim-engine turned up shells that seemed to land short and bombers that circled forever. Instead of fixing two units, I asked for tests that check every unit against its own data. Those tests found bugs I never saw while playing."
+updated: 2026-12-22T12:00:00-05:00
+description: "A playtest of Calculus Belli turned up shells that seemed to land short and bombers that circled forever. Instead of fixing two units, I asked for tests that check every unit against its own data. Those tests found bugs I never saw while playing."
 series: sim-engine
 legacyUrls:
   - /projects/testing/2026/11/23/one-playtest-a-test-for-every-unit.html
