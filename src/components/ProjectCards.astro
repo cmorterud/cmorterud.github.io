@@ -9,7 +9,7 @@ const projects = [
     href: '/projects/calculus-belli/',
     name: 'Calculus Belli',
     image: 'calculus-belli',
-    text: 'Real-time strategy game in the browser. 104 units and structures on land, sea and air.',
+    text: 'Real-time strategy game in the browser. Specified and playtested by me, coded by AI agents.',
     facts: 'CI fights a 5,000-unit battle for 10,000 ticks on Linux, macOS, Windows and WebAssembly and compares the checksums. 1,500+ tests.',
     tags: 'Rust, WebAssembly, wgpu',
   },
@@ -31,7 +31,6 @@ const projects = [
   },
 ];
 ---
-<p class="made">I created all three. AI writes the code under my direction.</p>
 <ul class="projects">
   {projects.map((p) => (
     <li>
@@ -84,9 +83,6 @@ const projects = [
   }
   p {
     margin: 0;
-  }
-  .made {
-    color: var(--muted);
   }
   .facts {
     margin-top: 0.5rem;
