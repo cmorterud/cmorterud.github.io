@@ -17,7 +17,7 @@ export const SITE = {
 
 export const SERIES = {
   'sim-engine': {
-    title: 'Building Calculus Belli with AI agents',
+    title: 'Building Calculus Belli',
     summary:
       'A deterministic real-time strategy engine, designed and playtested by me.',
   },
