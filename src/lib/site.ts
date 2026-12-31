@@ -19,7 +19,7 @@ export const SERIES = {
   'sim-engine': {
     title: 'Building Calculus Belli with AI agents',
     summary:
-      'A deterministic real-time strategy engine, designed and playtested by me. AI coding agents write the code.',
+      'A deterministic real-time strategy engine, designed and playtested by me.',
   },
   'bellum-magnum': {
     title: 'Building Bellum Magnum',
