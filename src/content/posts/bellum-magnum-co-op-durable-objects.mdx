@@ -1,16 +1,18 @@
 ---
 title: "Running Bellum Magnum's co-op on Cloudflare Durable Objects"
 date: 2026-12-06T13:00:00-05:00
-updated: 2026-12-23T12:00:00-05:00
+updated: 2026-12-30T23:30:00-05:00
 description: "How Bellum Magnum's browser co-op works: one Cloudflare Durable Object per room, shots judged as you saw them, and a rejoin loop caused by a 4.6 MB destruction history."
 series: bellum-magnum
 ---
 
 import CoopFlow from '../../components/CoopFlow.astro';
 
-**In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. For co-op, the battle runs on a server instead of in your page. Three problems took the most work: shots that landed behind the target, a bug that kicked players out in a loop, and keeping the game and the server on one version.
+**In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. In co-op (playing with friends against bots), the battle runs on a server instead of in your page. Three problems took the most work: shots that landed behind the target, a bug that kicked players out in a loop, and keeping the game and the server on one version.
 
-A **tick** is one step of the simulation, and the server used to run 30 of them a second. Since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667) (December 22), players, rounds and grenades step 60 times a second. Bots, vehicles and guns still step 30. Numbers below say which rate they were measured at. A **snapshot** is the server's picture of the battle, sent to each player after a tick.
+**Update, December 30:** since December 29, each online battle normally runs in a Cloudflare Container of its own. The Durable Object described here now starts that container and passes players through to it. It still runs the battle itself when no container is ready. [Why I moved, and what it fixed](/writing/moving-bellum-magnum-battles-to-cloudflare-containers/).
+
+Three words used below. A **tick** is one step of the simulation, and the server used to run 30 of them a second. Since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667) (December 22), players, rounds and grenades step 60 times a second. Bots, vehicles and guns still step 30. Numbers below say which rate they were measured at. A **snapshot** is the server's picture of the battle, sent to each player after a tick. **Bots** are soldiers the computer plays.
 
 # How co-op works
 
@@ -18,7 +20,7 @@ Bellum Magnum began as a single-player game. Battles of up to 64 soldiers a side
 
 For co-op I moved that same simulation to the server. Your browser now sends your inputs and draws what comes back.
 
-* Each co-op room is one **Cloudflare Durable Object**: a small server with its own memory, found by the room's name.
+* Each co-op room is one [**Cloudflare Durable Object**](https://developers.cloudflare.com/durable-objects/): a small server with its own memory, found by the room's name.
 * Up to four players share a room. Bots play the rest of the 32-a-side armies.
 * A squad room's name is `sq-` plus 12 random characters, so the invite link is the key.
 
@@ -43,10 +45,10 @@ I chose this over letting your browser report its own hits. Rounds here are real
 **What was wrong.** The server looked healthy: 30 steps a second (the rate then), nothing late. The players' own recordings showed a loop:
 
 1. A player rejoins, and the server sends the round's whole destruction history. By then it was **4.6 MB**.
-2. The page spends seconds parsing it. New snapshots pile up behind.
-3. A 5-second watchdog sees no snapshots, decides the connection died, and rejoins. Back to step 1.
+2. The page spends seconds reading it. New snapshots pile up behind.
+3. A watchdog (a timer that checks the connection is alive) sees no snapshots for 5 seconds, decides the connection died, and rejoins. Back to step 1.
 
-**The fix** ([PR 267](https://github.com/cmorterud/bellum-magnum/pull/267)). Most of the history was shell craters, written out cell by cell with long decimal depths. That was 93% of its bytes. I now send runs of cells with depths in whole micrometres. The rejoin history dropped from **4.7 MB to 1.5 MB**, and parsing from 71 ms to 15 ms.
+**The fix** ([PR 267](https://github.com/cmorterud/bellum-magnum/pull/267)). Most of the history was shell craters, written out cell by cell with long decimal depths. That was 93% of its bytes. I now send runs of cells with depths in whole micrometres. The rejoin history dropped from **4.7 MB to 1.5 MB**, and the time to read it from 71 ms to 15 ms.
 
 The watchdog also changed. If its own timer fires more than 500 ms late, the page was busy, not disconnected, so it waits another 250 ms before giving up.
 
@@ -56,19 +58,19 @@ The watchdog also changed. If its own timer fires more than 500 ms late, the pag
 
 The game used to be hosted on GitHub Pages, with the server elsewhere. The server could go live before the game page, and joins failed with "different game version".
 
-[PR 273](https://github.com/cmorterud/bellum-magnum/pull/273) moved everything to bellummagnum.com with one deploy. A single Cloudflare Worker serves the built site, and anything that isn't a file goes to the co-op code. The two can no longer be different versions.
+[PR 273](https://github.com/cmorterud/bellum-magnum/pull/273) moved everything to bellummagnum.com with one deploy. A single Cloudflare Worker (a program that runs on Cloudflare's network) [serves the site's files](https://developers.cloudflare.com/workers/static-assets/), and anything that isn't a file goes to the co-op code. The two can no longer be different versions.
 
 # Opening it to players
 
 * **Four players per room** ([PR 269](https://github.com/cmorterud/bellum-magnum/pull/269)). A round starts with two. Others join at any time and take over a bot where it stands. If you leave, a bot takes your seat back.
-* **Anyone can raise a squad** ([PR 279](https://github.com/cmorterud/bellum-magnum/pull/279)). There is no CAPTCHA, just a limit of 60 connections per address per 10 minutes.
-* **The free plan is the ceiling.** Cloudflare's free 100,000 requests a day covers about 30 eight-minute four-player rounds. After that it refuses co-op connections until the daily reset. Workers Paid, at $5 a month, lifts the limit.
+* **Anyone can raise a squad** ([PR 279](https://github.com/cmorterud/bellum-magnum/pull/279)). There is no puzzle to prove you are human, just a limit of 60 connections per address per 10 minutes.
+* **The free plan was the ceiling.** Cloudflare's [free 100,000 requests a day](https://developers.cloudflare.com/durable-objects/platform/pricing/) covered about 30 eight-minute rounds with four players. After that it refused co-op connections until the next day. On December 29 the game moved to the [$5 a month plan](https://developers.cloudflare.com/workers/platform/pricing/), which includes more and charges for the rest ([the sums](https://github.com/cmorterud/bellum-magnum/blob/main/docs/COOP_TEST.md)).
 
 # Lessons
 
 * **Profile the live game first.** Short local tests hide problems that grow over a match.
-* **A timer the page can starve can't decide the network is gone.**
+* **Don't let a busy page decide the network is gone.** Its timers run late too.
 * **A green run that did nothing is a failure.** One profiling run passed while silently skipping the profile.
-* **Start on one origin.**
+* **Put the game and its server at one address, released together.** Then their versions can't drift apart.
 
 For the engineer's version, with the wire format, code and measurements, read [Real-time co-op in one Durable Object per room](https://bellummagnum.com/engineering/co-op/). To play, go to [bellummagnum.com](https://bellummagnum.com) and raise a squad.
