@@ -1,11 +1,11 @@
 ---
 title: "Checking a Latin Dictionary Against the Greek New Testament"
 date: 2026-12-23T17:00:00-05:00
-updated: 2026-12-30T23:30:00-05:00
+updated: 2026-12-31T11:05:00-05:00
 series: verba
-description: "Verba's word popups were built on a Classical Latin dictionary, so Christian Latin came out wrong. I used the Greek New Testament as an answer key to find the mistakes."
+description: "Verba's word popups were built on a Classical Latin dictionary, so Christian Latin came out wrong. We used the Greek New Testament as an answer key to find the mistakes."
 ---
-**In short:** [Verba](https://verbalatin.org/) is a Latin reader that explains any word you tap. Its dictionary was written for Classical Latin, so it misread Christian and medieval Latin. The New Testament was translated from Greek, so I had an AI model use the Greek as an answer key. A trial of 300 words cost $0.75 and found real mistakes.
+**In short:** [Verba](https://verbalatin.org/) is a Latin reader that explains any word you tap. Its dictionary was written for Classical Latin, so it misread Christian and medieval Latin. The New Testament was translated from Greek, so we had an AI model use the Greek as an answer key. A trial of 300 words cost $0.75 and found real mistakes.
 
 # The bug
 
@@ -28,9 +28,9 @@ Here are a few more, all from [PR 138](https://github.com/cmorterud/verba/pull/1
 
 *Persona* alone changed in about 2,800 places across six of its forms. [The full list of changes](https://github.com/cmorterud/verba/blob/main/tools/audit/before-after-greek-full.txt) is public.
 
-# One mistake I could see
+# One mistake we could see
 
-The first one I found was in the Bible. [James 1:13](https://verbalatin.org/bible/jac/1/) says *Deus intentator malorum est*: God cannot be tempted by evil.
+The first one we found was in the Bible. [James 1:13](https://verbalatin.org/bible/jac/1/) says *Deus intentator malorum est*: God cannot be tempted by evil.
 
 The dictionary had no entry for *intentator*. So the popup guessed it was a command from *intento*, "point (at)". A reader would see God told to point at things. [PR 102](https://github.com/cmorterud/verba/pull/102) added the missing word.
 
@@ -40,7 +40,7 @@ The Vulgate, the Latin Bible, is a translation. Its New Testament was put into L
 
 Here, *intentator* matches the Greek *apeirastos*, "not tempted". The Greek shows what the Latin word means without anyone arguing about it.
 
-I had that check run for every word in the New Testament ([PR 104](https://github.com/cmorterud/verba/pull/104)):
+We had that check run for every word in the New Testament ([PR 104](https://github.com/cmorterud/verba/pull/104)):
 
 1. Pair each Latin verse with its Greek verse. The verses are matched by length and order, because the Vulgate splits a few chapters differently.
 2. Show an AI model (Claude Sonnet) the Latin verse, the Greek verse and Verba's popup for the word. Ask: is this the right word, and does the first meaning fit?
@@ -55,7 +55,7 @@ The first run was a trial: 300 random items, $0.75. It flagged 40, and most were
 * Luke 8:17, *palam*: the popup said "the spade". It means "openly".
 * 1 Peter 2:9, *genus*: the popup said "of the knee". It means "race" or "kind".
 
-Then I ran the whole New Testament, about $15. It flagged **799 of 5,669 items**. The ones that held up were fixed in [PR 138](https://github.com/cmorterud/verba/pull/138):
+Then we ran the whole New Testament, about $15. It flagged **799 of 5,669 items**. The ones that held up were fixed in [PR 138](https://github.com/cmorterud/verba/pull/138):
 
 * 93 words added that were missing or read as another word.
 * 145 rules that send a word to the right entry.
@@ -72,10 +72,10 @@ Aquinas wrote in Latin, so there is no Greek to check him against. But the dicti
 
 The New Testament check alone changed what Verba shows for 4,926 of about 90,000 distinct words. Together they are used 72,000 times across the four texts.
 
-# Three things I learned
+# Three things we learned
 
-* **A cheap check against an independent source beats a better guess.** I did not need a smarter model. I needed a second source that could not make the same mistake.
-* **Test the check on a bug you already know.** I ran it on James 1:13 with the old dictionary first. It had to flag *intentator* before I paid for anything bigger.
+* **A cheap check against an independent source beats a better guess.** We did not need a smarter model. We needed a second source that could not make the same mistake.
+* **Test the check on a bug you already know.** We ran it on James 1:13 with the old dictionary first. It had to flag *intentator* before we paid for anything bigger.
 * **Let the model propose, then check it again.** The model that finds a problem never edits the dictionary. Every change is a line in [a corrections file](https://github.com/cmorterud/verba/blob/main/tools/corrections.json) that anyone can read or undo.
 
 Try tapping a word at [verbalatin.org](https://verbalatin.org/). The source is on [GitHub](https://github.com/cmorterud/verba).
