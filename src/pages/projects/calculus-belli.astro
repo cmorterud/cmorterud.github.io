@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
+import Role from '../../components/Role.astro';
 import Gallery from '../../components/Gallery.astro';
 import LayerStack from '../../components/LayerStack.astro';
 import Pipeline from '../../components/Pipeline.astro';
@@ -49,7 +50,8 @@ const determinism = [
     <header class="page-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects/">Projects</a></nav>
       <h1>Calculus Belli</h1>
-      <p class="lede">Real-time strategy game in the browser. I write the spec and playtest it; AI coding agents write the code.</p>
+      <p class="lede">Real-time strategy game in the browser. Build an economy, out-produce your opponent on land, sea and air, and destroy their commander.</p>
+      <Role />
       <div class="actions">
         <a class="button primary" href={SITE.calculusBelli}>Play at calculusbelli.com ↗</a>
         <a class="button" href={repo}>Source</a>
@@ -128,8 +130,8 @@ const determinism = [
             <tr><th scope="row">Code</th><td>About 115,000 lines, mostly Rust</td></tr>
             <tr><th scope="row">Tests</th><td>1,500+, with 81% line coverage</td></tr>
             <tr><th scope="row">Maps</th><td>8, plus a generator</td></tr>
+            <tr><th scope="row">Created by</th><td>Cody Morterud</td></tr>
             <tr><th scope="row">Code by</th><td>AI coding agents</td></tr>
-            <tr><th scope="row">Spec, playtests</th><td>Me</td></tr>
             <tr><th scope="row">License</th><td>GPL-3.0</td></tr>
             <tr><th scope="row">Earlier name</th><td>sim-engine</td></tr>
           </tbody>
