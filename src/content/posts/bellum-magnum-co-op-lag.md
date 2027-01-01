@@ -1,12 +1,12 @@
 ---
 title: "Two weeks of cutting lag and jitter from Bellum Magnum's co-op"
 date: 2026-12-13T17:00:00-05:00
-updated: 2026-12-30T23:30:00-05:00
+updated: 2026-12-31T11:05:00-05:00
 description: "The series of changes that made Bellum Magnum's browser co-op feel local: input queue folding, a jitter buffer, eased prediction, shots at the trigger, server rewind, 30 Hz snapshots and delta encoding, with before and after numbers from each pull request."
 series: bellum-magnum
 ---
 
-**In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. Co-op (playing with friends against bots) went live on December 5. Over the next two weeks I fixed five things that made it feel laggy. Here is what you would have felt, what was wrong, and what fixed it. Each fix links to its pull request (PR), the page that shows the code change and how it was tested.
+**In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. Co-op (playing with friends against bots) went live on December 5. Over the next two weeks we fixed five things that made it feel laggy. Here is what you would have felt, what was wrong, and what fixed it. Each fix links to its pull request (PR), the page that shows the code change and how it was tested.
 
 **Update, December 30:** battles now normally run on [a server of their own](/writing/moving-bellum-magnum-battles-to-cloudflare-containers/), a Cloudflare Container.
 
@@ -49,7 +49,7 @@ Later, the same idea fixed jumps, climbs and drops ([PR 450](https://github.com/
 | World standing still, per minute | 7.3–12 | 2.7–3.3 |
 | Visible jumps | 1,211–2,379 | 339–374 |
 
-Two smaller fixes sit alongside this. Server slowdowns, mostly from bots re-planning routes after craters, looked like network trouble, so I made them cheaper ([PR 240](https://github.com/cmorterud/bellum-magnum/pull/240), [PR 301](https://github.com/cmorterud/bellum-magnum/pull/301), [PR 317](https://github.com/cmorterud/bellum-magnum/pull/317)). And [PR 316](https://github.com/cmorterud/bellum-magnum/pull/316) fixed animation that ran at half speed between snapshots. Tanks were creeping 5 mm a frame, then jumping 42 mm.
+Two smaller fixes sit alongside this. Server slowdowns, mostly from bots re-planning routes after craters, looked like network trouble, so we made them cheaper ([PR 240](https://github.com/cmorterud/bellum-magnum/pull/240), [PR 301](https://github.com/cmorterud/bellum-magnum/pull/301), [PR 317](https://github.com/cmorterud/bellum-magnum/pull/317)). And [PR 316](https://github.com/cmorterud/bellum-magnum/pull/316) fixed animation that ran at half speed between snapshots. Tanks were creeping 5 mm a frame, then jumping 42 mm.
 
 # 4. Shots landed behind the target
 
@@ -71,7 +71,7 @@ Two smaller fixes sit alongside this. Server slowdowns, mostly from bots re-plan
 2. [PR 498](https://github.com/cmorterud/bellum-magnum/pull/498) stopped sending to a player whose connection is backed up. They skip a few snapshots and then catch up. Everyone else is unaffected.
 3. [PR 499](https://github.com/cmorterud/bellum-magnum/pull/499) sent only what changed since the last snapshot. A 32-a-side snapshot fell from 20.0 KB to **8.2 KB**.
 
-A live 16-a-side room then ran 145 to 265 KB/s per player, and [PR 504](https://github.com/cmorterud/bellum-magnum/pull/504) restored 32 a side. When I wrote this there was no live 32-a-side reading. In a [simulated match](https://bellummagnum.com/engineering/co-op/), the same 32-a-side match costs each player 156 KB/s at 30 steps a second and 182 KB/s at 60. The extra snapshots are small ones.
+A live 16-a-side room then ran 145 to 265 KB/s per player, and [PR 504](https://github.com/cmorterud/bellum-magnum/pull/504) restored 32 a side. When we wrote this there was no live 32-a-side reading. In a [simulated match](https://bellummagnum.com/engineering/co-op/), the same 32-a-side match costs each player 156 KB/s at 30 steps a second and 182 KB/s at 60. The extra snapshots are small ones.
 
 # What held up
 

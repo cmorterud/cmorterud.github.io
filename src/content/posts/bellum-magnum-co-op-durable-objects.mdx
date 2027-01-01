@@ -1,7 +1,7 @@
 ---
 title: "Running Bellum Magnum's co-op on Cloudflare Durable Objects"
 date: 2026-12-06T13:00:00-05:00
-updated: 2026-12-30T23:30:00-05:00
+updated: 2026-12-31T11:05:00-05:00
 description: "How Bellum Magnum's browser co-op works: one Cloudflare Durable Object per room, shots judged as you saw them, and a rejoin loop caused by a 4.6 MB destruction history."
 series: bellum-magnum
 ---
@@ -10,7 +10,7 @@ import CoopFlow from '../../components/CoopFlow.astro';
 
 **In short:** [Bellum Magnum](https://bellummagnum.com) is a First World War shooter that runs in the browser. In co-op (playing with friends against bots), the battle runs on a server instead of in your page. Three problems took the most work: shots that landed behind the target, a bug that kicked players out in a loop, and keeping the game and the server on one version.
 
-**Update, December 30:** since December 29, each online battle normally runs in a Cloudflare Container of its own. The Durable Object described here now starts that container and passes players through to it. It still runs the battle itself when no container is ready. [Why I moved, and what it fixed](/writing/moving-bellum-magnum-battles-to-cloudflare-containers/).
+**Update, December 30:** since December 29, each online battle normally runs in a Cloudflare Container of its own. The Durable Object described here now starts that container and passes players through to it. It still runs the battle itself when no container is ready. [Why we moved, and what it fixed](/writing/moving-bellum-magnum-battles-to-cloudflare-containers/).
 
 Three words used below. A **tick** is one step of the simulation, and the server used to run 30 of them a second. Since [PR 667](https://github.com/cmorterud/bellum-magnum/pull/667) (December 22), players, rounds and grenades step 60 times a second. Bots, vehicles and guns still step 30. Numbers below say which rate they were measured at. A **snapshot** is the server's picture of the battle, sent to each player after a tick. **Bots** are soldiers the computer plays.
 
@@ -18,7 +18,7 @@ Three words used below. A **tick** is one step of the simulation, and the server
 
 Bellum Magnum began as a single-player game. Battles of up to 64 soldiers a side against bots, with artillery, gas, tanks and ground that craters under shellfire. All of it ran in your browser.
 
-For co-op I moved that same simulation to the server. Your browser now sends your inputs and draws what comes back.
+For co-op we moved that same simulation to the server. Your browser now sends your inputs and draws what comes back.
 
 * Each co-op room is one [**Cloudflare Durable Object**](https://developers.cloudflare.com/durable-objects/): a small server with its own memory, found by the room's name.
 * Up to four players share a room. Bots play the rest of the 32-a-side armies.
@@ -34,7 +34,7 @@ For co-op I moved that same simulation to the server. Your browser now sends you
 
 **The fix** ([PR 241](https://github.com/cmorterud/bellum-magnum/pull/241)): server rewind. Each input says which tick your screen was drawing. The server keeps the last 14 ticks of every soldier's position and judges your shot against where they stood then. It trusts that number only up to 400 ms back.
 
-I chose this over letting your browser report its own hits. Rounds here are real projectiles at 288 m/s that pass through timber and glance off tank plates, and I did not want to copy all that into the browser and then trust it.
+We chose this over letting your browser report its own hits. Rounds here are real projectiles at 288 m/s that pass through timber and glance off tank plates, and we did not want to copy all that into the browser and then trust it.
 
 **The test.** A bot runs 5 m/s across the sights, 8 m away. The shot hits with rewind and misses without it.
 
@@ -48,11 +48,11 @@ I chose this over letting your browser report its own hits. Rounds here are real
 2. The page spends seconds reading it. New snapshots pile up behind.
 3. A watchdog (a timer that checks the connection is alive) sees no snapshots for 5 seconds, decides the connection died, and rejoins. Back to step 1.
 
-**The fix** ([PR 267](https://github.com/cmorterud/bellum-magnum/pull/267)). Most of the history was shell craters, written out cell by cell with long decimal depths. That was 93% of its bytes. I now send runs of cells with depths in whole micrometres. The rejoin history dropped from **4.7 MB to 1.5 MB**, and the time to read it from 71 ms to 15 ms.
+**The fix** ([PR 267](https://github.com/cmorterud/bellum-magnum/pull/267)). Most of the history was shell craters, written out cell by cell with long decimal depths. That was 93% of its bytes. We now send runs of cells with depths in whole micrometres. The rejoin history dropped from **4.7 MB to 1.5 MB**, and the time to read it from 71 ms to 15 ms.
 
 The watchdog also changed. If its own timer fires more than 500 ms late, the page was busy, not disconnected, so it waits another 250 ms before giving up.
 
-**Why my tests missed it.** They ran 20 seconds, too short for the history to grow. One profile of a live match found it in minutes.
+**Why our tests missed it.** They ran 20 seconds, too short for the history to grow. One profile of a live match found it in minutes.
 
 # Problem 3: the game and the server disagreed
 
